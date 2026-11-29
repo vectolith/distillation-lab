@@ -1,0 +1,30 @@
+{
+  "student": "ash-prime",
+  "foundation": "Qwen/Qwen3-4B-Instruct-2507",
+  "foundation_license": "apache-2.0",
+  "panel": [
+    "granite-3.1-3b-a800m",
+    "granite-4.2-3b",
+    "minicpm5-2b",
+    "lfm2.5-2.6b",
+    "phi-4-mini-instruct"
+  ],
+  "records": 324,
+  "epochs": 2,
+  "learning_rate": 0.00015,
+  "seed": 11,
+  "train_seconds": 559.8,
+  "train_loss": 0.8966983469521127,
+  "adapter": "ash-prime-adapter",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05
+  },
+  "dataset_sha256": "f45b7e50a7fccb2b8ae10cbdbc64c87be17c9e4a2e7e1cb3195adf23ae571c39",
+  "gpu": "Tesla T4",
+  "trainer_state": {
+    "global_step": 82,
+    "epochs_done": 2.0
+  }
+}

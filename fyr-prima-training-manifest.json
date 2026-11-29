@@ -1,0 +1,28 @@
+{
+  "student": "fyr-prima",
+  "foundation": "Qwen/Qwen3-1.7B",
+  "foundation_license": "apache-2.0",
+  "panel": [
+    "granite-4.2-3b",
+    "minicpm5-2b",
+    "phi-4-mini-instruct"
+  ],
+  "records": 210,
+  "epochs": 2,
+  "learning_rate": 0.0002,
+  "seed": 29,
+  "train_seconds": 178.8,
+  "train_loss": 1.0237133767869737,
+  "adapter": "fyr-prima-adapter",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05
+  },
+  "dataset_sha256": "10dc36df62205ee14302452a9331d41a4cba0e1311c24cdc361542e1a8008db8",
+  "gpu": "Tesla T4",
+  "trainer_state": {
+    "global_step": 54,
+    "epochs_done": 2.0
+  }
+}
