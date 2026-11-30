@@ -149,6 +149,10 @@ def main() -> int:
     ap.add_argument("--skip-probe", action="store_true")
     ap.add_argument("--only", default="", help="comma list: probe,generate,train,eval")
     ap.add_argument("--kaggle-dataset", default=os.environ.get("CORPUS_DATASET", ""))
+    ap.add_argument("--checkpoint-every", type=int, default=250,
+                    help="Corpus checkpoint interval in records. Colab uses 100.")
+    ap.add_argument("--force", action="store_true",
+                    help="Re-train students that already finished and re-run finished evals.")
     ap.add_argument("--single-gpu", action="store_true",
                     help="Single T4 (Colab free): drop the 2-GPU teacher, tp=1 only, lower concurrency.")
     args = ap.parse_args()
@@ -191,6 +195,7 @@ def main() -> int:
                  "--endpoint", "http://127.0.0.1:8000", "--model", "teacher",
                  "--seeds", args.seeds, "--out-dir", str(corpus), "--target", str(args.target),
                  "--concurrency", str(args.concurrency), "--resume",
+                 "--checkpoint-every", str(args.checkpoint_every),
                  "--kaggle-dataset", args.kaggle_dataset or ""])
         finally:
             proc.terminate()
@@ -202,13 +207,27 @@ def main() -> int:
 
     if "train" in steps:
         for s in STUDENTS:
-            run([sys.executable, str(HERE / "train_student.py"),
-                 "--student", s["student"], "--model-id", s["model_id"],
-                 "--corpus-dir", str(corpus), "--out-dir", str(students),
-                 "--lr", str(s["lr"]), "--seed", str(s["seed"])])
+            out_dir = students / s["student"]
+            done = (out_dir / "metrics.json").exists() and (out_dir / "adapter" / "adapter_model.safetensors").exists()
+            if done and not args.force:
+                log(f"{s['student']}: already trained, skipping (use --force to redo)")
+                continue
+            resume = (out_dir / "checkpoints").is_dir() and any(
+                p.name.startswith("checkpoint-") for p in (out_dir / "checkpoints").iterdir())
+            cmd = [sys.executable, str(HERE / "train_student.py"),
+                   "--student", s["student"], "--model-id", s["model_id"],
+                   "--corpus-dir", str(corpus), "--out-dir", str(students),
+                   "--lr", str(s["lr"]), "--seed", str(s["seed"])]
+            if resume:
+                log(f"{s['student']}: found checkpoints, resuming")
+                cmd.append("--resume")
+            run(cmd)
 
     if "eval" in steps:
         for s in STUDENTS:
+            if (students / s["student"] / "eval.json").exists() and not args.force:
+                log(f"{s['student']}: eval.json already present, skipping (use --force to redo)")
+                continue
             run([sys.executable, str(HERE / ".." / "eval" / "run_eval_student.py"),
                  "--student", s["student"], "--model-id", s["model_id"],
                  "--adapter", str(students / s["student"] / "adapter"),
