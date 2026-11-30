@@ -56,4 +56,20 @@ serves and produces output wins, and its measured tok/s goes into teacher-probe.
 - Hugging Face is the better long-term host for adapter weights (versioned, LFS, download
   counts). GitHub Releases handles a few hundred MB fine for now; the LoRA deltas here are
   tens of MB each.
-- Nothing in this repo contains a token, a key or a secret. The notebook clones it publicly.
+    - Nothing in this repo contains a token, a key or a secret. The notebook clones it publicly.
+
+    ## Plan B: single T4 (Colab free)
+
+    Kaggle's 2x T4 is the primary target. If the free GPU queue stalls there, the same
+    pipeline runs on one 16 GB T4 with a smaller teacher panel:
+
+        python scripts/generate_colab_notebook.py    # writes colab/single_t4_colab.ipynb
+        python pipeline/run_session.py --single-gpu --work /content/work
+
+    --single-gpu filters the teacher candidates to tp=1 (Qwen3-14B-AWQ first, then
+    Qwen3-4B-Instruct-2507), caps concurrent requests to 16 and lowers max-num-seqs so
+    a single card can hold the KV cache. What you give up: the 30B-AWQ teacher never
+    loads, generation is several times slower, and Colab free has no headless API, so
+    the browser tab has to stay open (90 min idle disconnect, 12 h session cap). The
+    corpus still checkpoints every 250 records, so a disconnect resumes instead of
+    restarting.

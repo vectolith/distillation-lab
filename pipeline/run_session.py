@@ -86,11 +86,11 @@ def benchmark(port: int, model: str, n: int = 20, max_tokens: int = 256) -> floa
 def probe(cand: dict, log_dir: Path) -> dict | None:
     for v1 in ("1", "0"):
         port = 8000
-        cmd = [sys.executable, "-m", "vllm.entrypoints.openai.api_server",
-               "--model", cand["model"], "--served-model-name", "teacher",
+        cmd = ["vllm", "serve", cand["model"], "--served-model-name", "teacher",
                "--tensor-parallel-size", str(cand["tp"]),
                "--dtype", "float16", "--gpu-memory-utilization", "0.88",
-               "--max-model-len", str(cand["max_len"]), "--max-num-seqs", "32",
+               "--max-model-len", str(cand["max_len"]),
+               "--max-num-seqs", "32" if cand["tp"] > 1 else "12",
                "--port", str(port), "--enforce-eager", "--disable-log-requests"]
         if cand["quant"]:
             cmd += ["--quantization", cand["quant"]]
@@ -122,11 +122,11 @@ def probe(cand: dict, log_dir: Path) -> dict | None:
 
 
 def start_server(cand: dict, log_dir: Path, v1: str = "1") -> subprocess.Popen:
-    cmd = [sys.executable, "-m", "vllm.entrypoints.openai.api_server",
-           "--model", cand["model"], "--served-model-name", "teacher",
+    cmd = ["vllm", "serve", cand["model"], "--served-model-name", "teacher",
            "--tensor-parallel-size", str(cand["tp"]),
            "--dtype", "float16", "--gpu-memory-utilization", "0.88",
-           "--max-model-len", str(cand["max_len"]), "--max-num-seqs", "64",
+           "--max-model-len", str(cand["max_len"]),
+           "--max-num-seqs", "64" if cand["tp"] > 1 else "20",
            "--port", "8000", "--enforce-eager", "--disable-log-requests"]
     if cand["quant"]:
         cmd += ["--quantization", cand["quant"]]
@@ -149,7 +149,16 @@ def main() -> int:
     ap.add_argument("--skip-probe", action="store_true")
     ap.add_argument("--only", default="", help="comma list: probe,generate,train,eval")
     ap.add_argument("--kaggle-dataset", default=os.environ.get("CORPUS_DATASET", ""))
+    ap.add_argument("--single-gpu", action="store_true",
+                    help="Single T4 (Colab free): drop the 2-GPU teacher, tp=1 only, lower concurrency.")
     args = ap.parse_args()
+
+    if args.single_gpu:
+        # 16 GB total: the 30B-AWQ teacher needs tp=2 and cannot fit. Probe tp=1 teachers only.
+        global CANDIDATES
+        CANDIDATES = [c for c in CANDIDATES if c["tp"] == 1]
+        args.concurrency = min(args.concurrency, 16)
+        log(f"single-gpu mode: teachers={[c['name'] for c in CANDIDATES]} concurrency={args.concurrency}")
 
     work = Path(args.work)
     log_dir = work / "logs"
@@ -189,8 +198,7 @@ def main() -> int:
                 proc.wait(timeout=180)
             except subprocess.TimeoutExpired:
                 proc.kill()
-            time.sleep(10)
-            os.system("nvidia-smi --gpu-reset >/dev/null 2>&1 || true")
+            time.sleep(10)  # vLLM releases both GPUs when the process exits
 
     if "train" in steps:
         for s in STUDENTS:
