@@ -1,2 +1,10 @@
-ash-prime-adapter/
-fyr-prima-adapter/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+out/
+/kaggle/
+*.zip
+*.safetensors
+*.bin
+*.pt
+.env

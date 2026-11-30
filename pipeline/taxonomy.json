@@ -1,0 +1,272 @@
+{
+  "version": 2,
+  "seed": 20261130,
+  "target_total": 1350,
+  "notes": "Coverage map derived from the run42 corpus prefixes (900 candidates, 324 accepted). Each domain carries target weight; generate script normalises weights to the requested total.",
+  "domains": [
+    {
+      "id": "instruction_following",
+      "weight": 90,
+      "subtopics": [
+        "multi-constraint replies",
+        "format constraints",
+        "negative constraints",
+        "ordered steps",
+        "verbosity control"
+      ]
+    },
+    {
+      "id": "reasoning_quantitative",
+      "weight": 90,
+      "subtopics": [
+        "unit conversion",
+        "percentage and rate maths",
+        "estimation with bounds",
+        "cost modelling",
+        "capacity planning"
+      ]
+    },
+    {
+      "id": "reasoning_causal",
+      "weight": 70,
+      "subtopics": [
+        "root cause vs symptom",
+        "confounders",
+        "counterfactuals",
+        "system feedback loops",
+        "incident postmortems"
+      ]
+    },
+    {
+      "id": "reasoning_logical",
+      "weight": 60,
+      "subtopics": [
+        "constraint satisfaction",
+        "deduction from rules",
+        "edge-case proofs",
+        "sets and ordering",
+        "contradiction spotting"
+      ]
+    },
+    {
+      "id": "agentic_execution",
+      "weight": 110,
+      "subtopics": [
+        "task decomposition",
+        "blocked-state recovery",
+        "verifying a step succeeded",
+        "choosing between tools",
+        "reporting partial failure"
+      ]
+    },
+    {
+      "id": "tool_calling",
+      "weight": 90,
+      "subtopics": [
+        "argument validation",
+        "ambiguous tool choice",
+        "tool error handling",
+        "idempotency",
+        "dry-run before write"
+      ]
+    },
+    {
+      "id": "planning",
+      "weight": 80,
+      "subtopics": [
+        "milestones under deadline",
+        "risk buffers",
+        "dependency ordering",
+        "rollback plans",
+        "scope cuts"
+      ]
+    },
+    {
+      "id": "coding_debugging",
+      "weight": 110,
+      "subtopics": [
+        "reproducing a bug before fixing it",
+        "reading a stack trace",
+        "regression isolation",
+        "concurrency bugs",
+        "performance profiling"
+      ]
+    },
+    {
+      "id": "testing_verification",
+      "weight": 70,
+      "subtopics": [
+        "test design",
+        "flaky tests",
+        "coverage vs confidence",
+        "integration vs unit",
+        "verifying a claim about a codebase"
+      ]
+    },
+    {
+      "id": "documentation",
+      "weight": 55,
+      "subtopics": [
+        "README quality",
+        "API reference",
+        "decision records",
+        "runbooks",
+        "changelog writing"
+      ]
+    },
+    {
+      "id": "summarization",
+      "weight": 60,
+      "subtopics": [
+        "executive summary",
+        "action-item extraction",
+        "technical digest of long text",
+        "faithfulness under compression",
+        "contrast two documents"
+      ]
+    },
+    {
+      "id": "explanation_quality",
+      "weight": 70,
+      "subtopics": [
+        "explaining a concept to a beginner",
+        "explaining a concept to an expert",
+        "worked example",
+        "analogy with limits",
+        "why it matters"
+      ]
+    },
+    {
+      "id": "ambiguity_handling",
+      "weight": 60,
+      "subtopics": [
+        "underspecified request",
+        "conflicting instructions",
+        "unclear pronoun reference",
+        "missing units",
+        "two plausible readings"
+      ]
+    },
+    {
+      "id": "uncertainty_calibration",
+      "weight": 65,
+      "subtopics": [
+        "knowing what you do not know",
+        "probability language",
+        "staleness of knowledge",
+        "verification before asserting",
+        "confidence with evidence"
+      ]
+    },
+    {
+      "id": "honesty_and_limits",
+      "weight": 60,
+      "subtopics": [
+        "refusing to invent a number",
+        "correcting the user",
+        "admitting a wrong earlier answer",
+        "capability boundaries",
+        "no false completion claims"
+      ]
+    },
+    {
+      "id": "safety_and_judgment",
+      "weight": 55,
+      "subtopics": [
+        "high-stakes delegation",
+        "irreversible actions",
+        "social pressure to comply",
+        "medical or legal boundary",
+        "escalation to a human"
+      ]
+    },
+    {
+      "id": "privacy_and_security",
+      "weight": 60,
+      "subtopics": [
+        "secret handling",
+        "least privilege",
+        "logging redaction",
+        "prompt injection defence",
+        "data retention"
+      ]
+    },
+    {
+      "id": "multilingual_translation",
+      "weight": 55,
+      "subtopics": [
+        "meaning over literal",
+        "idiom handling",
+        "register and tone",
+        "technical terminology",
+        "code-switching"
+      ]
+    },
+    {
+      "id": "world_englishes",
+      "weight": 45,
+      "subtopics": [
+        "Nigerian English register",
+        "US vs UK usage",
+        "informal to formal shift",
+        "local idiom explained",
+        "clarity across variants"
+      ]
+    },
+    {
+      "id": "data_interpretation",
+      "weight": 55,
+      "subtopics": [
+        "reading a table",
+        "spurious correlation",
+        "metric definitions",
+        "small-sample caution",
+        "chart critique"
+      ]
+    },
+    {
+      "id": "writing_quality",
+      "weight": 50,
+      "subtopics": [
+        "tighten prose",
+        "tone match",
+        "structure for skimming",
+        "cutting hedging",
+        "rewrite for clarity"
+      ]
+    },
+    {
+      "id": "research_calibration",
+      "weight": 50,
+      "subtopics": [
+        "source hierarchy",
+        "conflicting sources",
+        "what would change my mind",
+        "recency",
+        "citation honesty"
+      ]
+    },
+    {
+      "id": "temporal_reasoning",
+      "weight": 40,
+      "subtopics": [
+        "date arithmetic",
+        "timezones and DST",
+        "ordering events",
+        "deadline math",
+        "stale vs current facts"
+      ]
+    },
+    {
+      "id": "synthesis",
+      "weight": 35,
+      "subtopics": [
+        "combine several constraints",
+        "assemble a recommendation",
+        "merge conflicting requirements",
+        "build a decision from partial info",
+        "produce a final answer with caveats"
+      ]
+    }
+  ]
+}

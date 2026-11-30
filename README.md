@@ -1,33 +1,59 @@
-# ASH PRIME / FYR PRIMA — LoRA adapters
+# distillation-lab
 
-Adapters from the Colab T4 run, 2026-11-29 09:43–10:16 UTC.
+Shared pipeline for the ASH PRIME / FYR PRIMA line: teacher panel, corpus generation,
+QLoRA training, eval harness. No weights live here - see the per-model repos.
 
-| Adapter | Base model | Teachers | Records | Epochs | Steps | Train loss | Seed |
-|---|---|---|---|---|---|---|---|
-| ASH PRIME | Qwen3-4B-Instruct-2507 | 5 | 324 | 2 | 82 | 0.8967 | 11 |
-| FYR PRIMA | Qwen3-1.7B | 3 | 210 | 2 | 54 | 1.0237 | 29 |
+- Weights + model cards: [ash-prime](https://github.com/vectolith/ash-prime), [fyr-prima](https://github.com/vectolith/fyr-prima)
+- Kaggle adapters: [ash-prime](https://www.kaggle.com/datasets/vectolith/ash-prime-adapter-v2), [fyr-prima](https://www.kaggle.com/datasets/vectolith/fyr-prima-adapter-v2)
+- Corpus checkpoints: [ash-prime-corpus-v2](https://www.kaggle.com/datasets/vectolith/ash-prime-corpus-v2)
 
-Teacher panel (corpus): granite-3.1-3b-a800m, granite-4.2-3b, minicpm5-2b, lfm2.5-2.6b, phi-4-mini-instruct.
-Grader: local Qwen3.5-2B (ash-prime-semantic-grader-v2), 3 criteria per case.
-ASH PRIME trained on all 5 teachers; FYR PRIMA on granite-4.2-3b, minicpm5-2b, phi-4-mini-instruct.
-Whole run: 1577.4 s. ASH PRIME train 559.8 s, FYR PRIMA train 178.8 s.
+## Run v2 (this pipeline, not yet executed)
 
-## Where the binaries live
+The closed run42 experiment (324 records, 5 small teachers, Colab T4) is archived under
+runs/run42-colab/ for comparison only. Run v2 is one teacher, many more records, more
+tokens per response.
 
-Adapter weights are NOT in this repo (GitHub rejects/distorts repos at this size).
-Get them from the Kaggle dataset: https://www.kaggle.com/datasets/vectolith/ash-prime-fyr-prima-adapters
-(fyr-prima-adapter.zip 63.5MB, ash-prime-adapter.zip 119MB)
+| Piece | Choice |
+|---|---|
+| Hardware | Kaggle free tier: 2x Tesla T4 (16 GB each), 30 GPU h/week, 12 h max session, no card |
+| Teacher, first choice | cpatonn/Qwen3-30B-A3B-Instruct-2507-AWQ, TP=2, 18.09 GB of weights measured from the HF index |
+| Teacher, fallback | Qwen/Qwen3-14B-AWQ (9.98 GB), then Qwen/Qwen3-4B-Instruct-2507 (8.04 GB bf16) |
+| Corpus | 1350 prompts from pipeline/seeds.jsonl, coverage across 24 domains, 200-350 token answers |
+| Students | Qwen/Qwen3-4B-Instruct-2507 (ash-prime), Qwen/Qwen3-1.7B (fyr-prima), QLoRA, 2 epochs |
+| Eval | the same 30 items as run42, graded by reading responses; deterministic defect flags first |
 
-Verify anything you download against SHA256SUMS.txt.
+Why not gpt-oss-20b: its MXFP4 path needs attention backends (FlashAttention 3 / Triton)
+that do not run on Turing T4 - people hit exactly this and got a hard failure
+(https://discuss.vllm.ai/t/build-issues-when-serving-gpt-oss-20b-on-tesla-t4-gpus-with-vllm/1673).
+Qwen3-30B-A3B AWQ is a plain W4A16 GEMM and fits 2x T4 with room for KV cache.
 
-## In this repo
+The teacher is not assumed: run_session.py probes the candidates in order, serves each one,
+and measures completion tokens/sec under 20 concurrent requests. The first candidate that
+serves and produces output wins, and its measured tok/s goes into teacher-probe.json.
 
-- ash-prime-sft.jsonl, fyr-prima-sft.jsonl — exact training records
-- ash-prime-training-manifest.json, fyr-prima-training-manifest.json
-- ash-prime-evaluation.json, fyr-prima-evaluation.json — 30 outputs per student
-- run-summary.json — timings, loss, seeds, hardware
-- SHA256SUMS.txt — checksums of the published adapters
+## Layout
 
-## Eval status
+    pipeline/taxonomy.json         24 domains, subtopics, weights
+    pipeline/build_seeds.py        seed bank = real run42 prompts + deterministic composition
+    pipeline/seeds.jsonl           1350 prompts (+ sha256 manifest)
+    pipeline/generate_corpus_vllm.py   batched generation, dedupe, checkpoint every N records
+    pipeline/train_student.py      QLoRA, assistant-token loss only, crash-safe checkpoints
+    pipeline/run_session.py        probe -> generate -> train -> eval -> pack
+    pipeline/publish_kaggle.py     create/version Kaggle datasets
+    eval/items_30.json             the 30 eval items + rubrics
+    eval/run_eval_student.py       transcripts + deterministic defect flags
+    notebooks/kaggle_real_run.ipynb  the notebook to run on Kaggle
+    notebooks/kernel-metadata.json   for kaggle kernels push
+    docs/RUNBOOK.md                exact click path and API commands
 
-Generation completed; no rubric scores have been recorded yet. No accuracy numbers are claimed here.
+## Quick check on the box (no GPU needed)
+
+    python pipeline/build_seeds.py            # rebuild the seed bank, prints per-domain counts
+    python pipeline/generate_corpus_vllm.py --dry-run --out-dir /tmp/c --target 20
+
+## Notes
+
+- Hugging Face is the better long-term host for adapter weights (versioned, LFS, download
+  counts). GitHub Releases handles a few hundred MB fine for now; the LoRA deltas here are
+  tens of MB each.
+- Nothing in this repo contains a token, a key or a secret. The notebook clones it publicly.

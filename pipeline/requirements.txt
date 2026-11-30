@@ -1,0 +1,2 @@
+requests>=2.31
+# Kaggle image already has torch/transformers/peft/bitsandbytes; vllm is installed by the notebook

@@ -1,0 +1,14 @@
+{
+  "id": "vectolith/ash-prime-real-run",
+  "title": "Ash Prime real run (vLLM teacher + QLoRA)",
+  "code_file": "kaggle_real_run.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "machine_shape": "NvidiaTeslaT4x2",
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}

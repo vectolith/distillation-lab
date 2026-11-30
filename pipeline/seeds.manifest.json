@@ -1,0 +1,37 @@
+{
+  "archive_prompts_used": 129,
+  "origins": {
+    "archive": 129,
+    "composed": 1221
+  },
+  "per_domain": {
+    "agentic_execution": 94,
+    "ambiguity_handling": 51,
+    "coding_debugging": 94,
+    "data_interpretation": 47,
+    "documentation": 47,
+    "explanation_quality": 60,
+    "honesty_and_limits": 51,
+    "instruction_following": 77,
+    "multilingual_translation": 47,
+    "planning": 67,
+    "privacy_and_security": 51,
+    "reasoning_causal": 60,
+    "reasoning_logical": 51,
+    "reasoning_quantitative": 77,
+    "research_calibration": 43,
+    "safety_and_judgment": 47,
+    "summarization": 51,
+    "synthesis": 30,
+    "temporal_reasoning": 34,
+    "testing_verification": 60,
+    "tool_calling": 77,
+    "uncertainty_calibration": 54,
+    "world_englishes": 37,
+    "writing_quality": 43
+  },
+  "seed": 20261130,
+  "seeds": 1350,
+  "sha256": "dd54f31c307971ff5f8b2ff527ce369b0374e807b4e2d11941b68d1779e4c68a",
+  "total_requested": 1350
+}
