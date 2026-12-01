@@ -41,7 +41,7 @@ def read_jsonl(path: Path) -> list[dict]:
         return [json.loads(line) for line in source if line.strip()]
 
 
-def write_report(rows: list[dict], output: Path, threshold: float) -> None:
+def write_report(rows: list[dict], output: Path, threshold: float, fixture: bool = False) -> None:
     if not rows:
         raise SystemExit("Cannot report an empty response set")
     groups = defaultdict(list)
@@ -59,18 +59,21 @@ def write_report(rows: list[dict], output: Path, threshold: float) -> None:
 
     def summary(items):
         failed = [row["seed_id"] for row in items if row["flags"]]
-        rate = (len(items) - len(failed)) / len(items)
-        return {"item_count": len(items), "pass_rate": rate, "failing_item_ids": failed,
+        passed = len(items) - len(failed)
+        rate = passed / len(items)
+        return {"item_count": len(items), "passed_count": passed, "pass_rate": rate,
+                "failing_item_ids": failed,
                 "starving": rate < threshold}
 
-    report = {"check": "no deterministic defect flags", "threshold": threshold,
+    report = {"fixture": fixture, "check": "no deterministic defect flags", "threshold": threshold,
               "domains": {domain: summary(items) for domain, items in sorted(groups.items())},
               "overall": summary(rows)}
-    lines = ["Deterministic defect checks only; these are not quality grades.", "",
+    label = "Fixture report. " if fixture else ""
+    lines = [label + "Deterministic defect checks only; these are not quality grades.", "",
              "| Domain | Items | Pass rate | Failing item IDs |",
              "| --- | ---: | ---: | --- |"]
     for domain, result in [*report["domains"].items(), ("Overall", report["overall"])]:
-        rate = f"{result['pass_rate']:.1%}"
+        rate = f"{result['passed_count']}/{result['item_count']} = {result['pass_rate']:.1%}"
         if result["starving"]:
             rate = f"**starving** ({rate})"
         ids = ", ".join(result["failing_item_ids"]) or "-"
@@ -95,6 +98,7 @@ def main() -> int:
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--items", type=Path, help="JSONL records to evaluate")
     ap.add_argument("--report-from", type=Path, help="Report existing responses without a GPU")
+    ap.add_argument("--fixture", action="store_true", help="Label an offline report as a fixture")
     ap.add_argument("--threshold", type=float, default=0.8)
     args = ap.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.run_tag):
@@ -107,8 +111,10 @@ def main() -> int:
     if args.report_from:
         if args.probe or args.dry_run or args.limit is not None or args.items:
             ap.error("--report-from cannot be combined with --probe, --dry-run, --limit or --items")
-        write_report(read_jsonl(args.report_from), output, args.threshold)
+        write_report(read_jsonl(args.report_from), output, args.threshold, fixture=args.fixture)
         return 0
+    if args.fixture:
+        ap.error("--fixture requires --report-from")
     if not args.student or not args.adapter:
         ap.error("--student and --adapter are required for generation")
 
