@@ -79,7 +79,8 @@ def push_adapter(repo: str, student_dir: Path, work: Path) -> bool:
             shutil.copy2(p, ev / extra)
     env = dict(os.environ, GIT_AUTHOR_NAME="vectolith", GIT_AUTHOR_EMAIL="vectolith@users.noreply.github.com",
                GIT_COMMITTER_NAME="vectolith", GIT_COMMITTER_EMAIL="vectolith@users.noreply.github.com")
-    sh(["git", "add", "-A"], cwd=clone, env=env)
+    # -f: adapter weights must land even if a .gitignore or global rule excludes them
+    sh(["git", "add", "-f", "-A"], cwd=clone, env=env)
     rc = sh(["git", "commit", "-q", "-m", f"adapter: trained on {count_records(work / 'corpus')} distilled records"], cwd=clone, env=env)
     if rc != 0:
         log(f"{repo}: nothing to commit")
