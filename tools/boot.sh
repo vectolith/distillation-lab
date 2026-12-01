@@ -31,7 +31,8 @@ while true; do
     if [ -f "$d/metrics.json" ]; then mkdir -p "students/$n"; cp -f "$d/metrics.json" "students/$n/"; fi
   done
   cp -f /content/work/logs/*.log logs/ 2>/dev/null
-  git add data students logs >/dev/null 2>&1
+      git pull -q --rebase origin run >/dev/null 2>&1
+      git add -f data students logs >/dev/null 2>&1
   git -c user.email=bot@l -c user.name=bot commit -qm "run $(date -u +%H%M)" >/dev/null 2>&1
   git push -qf origin HEAD:run >/dev/null 2>&1
 done' >"$WORK/logs/push.log" 2>&1 &
