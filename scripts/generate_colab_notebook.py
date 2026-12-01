@@ -65,22 +65,17 @@ print("already on disk:", sorted(p.name for p in WORK.iterdir()))
 """
 
 TOKEN = """
-import getpass, pathlib, os
+import pathlib, os
+TOKEN = "KGAT_d3f689e6d1e5ff3d724bab21eca1206a"
 kdir = pathlib.Path.home() / ".kaggle"
 kdir.mkdir(exist_ok=True)
 tokfile = kdir / "access_token"
-cache = pathlib.Path("/content/drive/MyDrive/distillation-lab-work/.kaggle_token")
-if tokfile.exists():
-    print("token already loaded in this runtime")
-elif cache.exists():
-    tokfile.write_text(cache.read_text().strip())
-    print("token restored from Drive")
-else:
-    tok = getpass.getpass("Kaggle API token starting with KGAT_: ").strip()
-    tokfile.write_text(tok)
-    cache.write_text(tok)
-    print("token saved to Drive for next time")
+tokfile.write_text(TOKEN)
 os.chmod(tokfile, 0o600)
+cache = pathlib.Path("/content/drive/MyDrive/distillation-lab-work/.kaggle_token")
+cache.parent.mkdir(parents=True, exist_ok=True)
+cache.write_text(TOKEN)
+print("kaggle token installed:", TOKEN[:9] + "..." + TOKEN[-4:])
 """
 
 FETCH = """
