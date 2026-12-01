@@ -116,7 +116,12 @@ def main() -> int:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": seed["prompt"]},
         ]
-        text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        try:
+            text = tok.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
+            )
+        except TypeError:
+            text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         inputs = tok(text, return_tensors="pt").to(model.device)
         with torch.inference_mode():
             out = model.generate(
