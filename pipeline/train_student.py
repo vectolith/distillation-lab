@@ -1,18 +1,21 @@
-"""QLoRA SFT for one student, crash-safe.
+"""QLoRA SFT for one student, crash-safe and version-tolerant.
 
   * Only assistant tokens contribute to the loss (prompt tokens are masked).
-  * --save-steps is deliberately small; checkpoints land in out/checkpoints and the
-    latest one can be resumed with --resume.
-  * Writes metrics.json with the real train_loss / epoch / step numbers that came back
-    from the trainer, plus the corpus digest.
+  * Checkpoints land in out/checkpoints every --save-steps and resume with --resume.
+  * metrics.json carries the real train_loss / step / epoch numbers from the trainer.
+
+Corpus loading and tokenization live in sft_data.py (no torch import there, so it is
+unit-testable). TrainingArguments kwargs are filtered against the installed
+signature so renamed arguments cannot break a run.
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
+import math
 import os
-import random
 import time
 from pathlib import Path
 
@@ -25,64 +28,19 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig,
                           DataCollatorForSeq2Seq, Trainer, TrainingArguments)
 
+from sft_data import build_rows, load_corpus
+
 
 def log(msg: str) -> None:
-    print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
+    print("[%s] %s" % (time.strftime("%H:%M:%S"), msg), flush=True)
 
 
-def sha_text(t: str) -> str:
-    return hashlib.sha256(t.encode("utf-8")).hexdigest()
-
-
-def load_corpus(corpus_dir: Path, holdout: float, seed: int):
-    rows = []
-    for path in sorted(corpus_dir.glob("corpus-*.jsonl")):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            rec = json.loads(line)
-            if rec.get("dry_run"):
-                raise SystemExit("corpus contains dry-run stubs; generate a real corpus first")
-            if rec.get("response_sha256") and rec["response_sha256"] != sha_text(rec["response"]):
-                raise SystemExit(f"response hash mismatch for {rec.get('seed_id')}")
-            rows.append(rec)
-    if not rows:
-        raise SystemExit(f"no corpus shards in {corpus_dir}")
-    seen, unique = set(), []
-    for rec in rows:
-        key = (rec["seed_id"], rec["prompt"])
-        if key in seen:
-            continue
-        seen.add(key)
-        unique.append(rec)
-    rng = random.Random(seed)
-    rng.shuffle(unique)
-    cut = int(len(unique) * holdout)
-    return unique[cut:], unique[:cut]
-
-
-def to_dataset(rows, tokenizer, max_len: int):
-    def render(rec):
-        user_msgs = [{"role": "system", "content": rec["system"]},
-                     {"role": "user", "content": rec["prompt"]}]
-        prompt_ids = tokenizer.apply_chat_template(user_msgs, tokenize=True, add_generation_prompt=True)
-        full_ids = tokenizer.apply_chat_template(
-            user_msgs + [{"role": "assistant", "content": rec["response"]}], tokenize=True)
-        labels = list(full_ids)
-        for i in range(min(len(prompt_ids), len(labels))):
-            labels[i] = -100
-        full_ids = full_ids[:max_len]
-        labels = labels[:max_len]
-        if all(l == -100 for l in labels):
-            return None
-        return {"input_ids": full_ids, "labels": labels, "attention_mask": [1] * len(full_ids)}
-    out = []
-    for rec in rows:
-        item = render(rec)
-        if item:
-            out.append(item)
-    return Dataset.from_list(out)
+def filtered_kwargs(cls, kwargs):
+    allowed = set(inspect.signature(cls.__init__).parameters)
+    dropped = sorted(k for k in kwargs if k not in allowed)
+    if dropped:
+        log("TrainingArguments drops unsupported: %s" % (dropped,))
+    return {k: v for k, v in kwargs.items() if k in allowed}
 
 
 def main() -> int:
@@ -91,7 +49,7 @@ def main() -> int:
     ap.add_argument("--model-id", required=True)
     ap.add_argument("--corpus-dir", default="/kaggle/working/corpus")
     ap.add_argument("--out-dir", default="/kaggle/working/students")
-    ap.add_argument("--init-adapter", default="", help="optional existing adapter to continue from")
+    ap.add_argument("--init-adapter", default="")
     ap.add_argument("--epochs", type=float, default=2.0)
     ap.add_argument("--lr", type=float, default=1.5e-4)
     ap.add_argument("--seed", type=int, default=11)
@@ -100,6 +58,7 @@ def main() -> int:
     ap.add_argument("--grad-accum", type=int, default=8)
     ap.add_argument("--save-steps", type=int, default=25)
     ap.add_argument("--holdout", type=float, default=0.05)
+    ap.add_argument("--warmup-ratio", type=float, default=0.03)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--lora-alpha", type=int, default=32)
@@ -109,23 +68,24 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     train_rows, holdout_rows = load_corpus(Path(args.corpus_dir), args.holdout, args.seed)
-    log(f"{args.student}: train={len(train_rows)} holdout={len(holdout_rows)}")
+    log("%s: train=%d holdout=%d" % (args.student, len(train_rows), len(holdout_rows)))
 
     tokenizer = AutoTokenizer.from_pretrained(args.model_id, trust_remote_code=True)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
     bnb = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                             bnb_4bit_use_double_quant=True, bnb_4bit_compute_dtype=torch.float16)
+                             bnb_4bit_use_double_quant=True,
+                             bnb_4bit_compute_dtype=torch.float16)
     model = AutoModelForCausalLM.from_pretrained(
-        args.model_id, quantization_config=bnb, device_map={"": 0}, torch_dtype=torch.float16)
+        args.model_id, quantization_config=bnb, device_map={"": 0}, dtype=torch.float16)
     model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
     model.config.use_cache = False
 
     start_adapter = None
     if args.init_adapter:
         from peft import PeftModel
-        log(f"continuing from adapter {args.init_adapter}")
+        log("continuing from adapter %s" % args.init_adapter)
         model = PeftModel.from_pretrained(model, args.init_adapter, is_trainable=True)
         start_adapter = args.init_adapter
     else:
@@ -138,18 +98,28 @@ def main() -> int:
         model = get_peft_model(model, lora)
     model.print_trainable_parameters()
 
-    train_ds = to_dataset(train_rows, tokenizer, args.max_len)
-    log(f"tokenized rows={len(train_ds)}")
+    rows, skipped = build_rows(train_rows, tokenizer, args.max_len)
+    log("tokenized rows=%d skipped=%s" % (len(rows), skipped))
+    if not rows:
+        raise SystemExit("tokenization produced no rows: %s" % (skipped,))
+    train_ds = Dataset.from_list(rows)
 
-    collator = DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=-100, pad_to_multiple_of=8)
-    targs = TrainingArguments(
+    steps_per_epoch = max(1, math.ceil(len(train_ds) / (args.batch_size * args.grad_accum)))
+    total_steps = max(1, int(steps_per_epoch * args.epochs))
+    warmup_steps = max(1, int(total_steps * args.warmup_ratio))
+    log("steps/epoch=%d total=%d warmup=%d" % (steps_per_epoch, total_steps, warmup_steps))
+
+    collator = DataCollatorForSeq2Seq(tokenizer, padding=True, label_pad_token_id=-100,
+                                      pad_to_multiple_of=8)
+    raw = dict(
         output_dir=str(out_dir / "checkpoints"),
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.03,
+        warmup_ratio=args.warmup_ratio,
+        warmup_steps=warmup_steps,
         logging_steps=10,
         save_steps=args.save_steps,
         save_total_limit=4,
@@ -162,11 +132,16 @@ def main() -> int:
         dataloader_num_workers=2,
         remove_unused_columns=False,
     )
+    targs = TrainingArguments(**filtered_kwargs(TrainingArguments, raw))
 
-    trainer = Trainer(model=model, args=targs, train_dataset=train_ds,
-                      data_collator=collator, tokenizer=tokenizer)
+    trainer_kw = {"model": model, "args": targs, "train_dataset": train_ds,
+                  "data_collator": collator}
+    tk_allowed = set(inspect.signature(Trainer.__init__).parameters)
+    trainer_kw["processing_class" if "processing_class" in tk_allowed else "tokenizer"] = tokenizer
+    trainer = Trainer(**trainer_kw)
+
     started = time.time()
-    result = trainer.train(resume_from_checkpoint=args.resume)
+    result = trainer.train(resume_from_checkpoint=True if args.resume else None)
     seconds = time.time() - started
 
     adapter_dir = out_dir / "adapter"
@@ -178,10 +153,14 @@ def main() -> int:
         "base_model": args.model_id,
         "init_adapter": start_adapter,
         "train_records": len(train_ds),
+        "skipped": skipped,
         "holdout_records": len(holdout_rows),
         "epochs": args.epochs,
         "lr": args.lr,
         "seed": args.seed,
+        "max_len": args.max_len,
+        "batch_size": args.batch_size,
+        "grad_accum": args.grad_accum,
         "lora": {"r": args.lora_r, "alpha": args.lora_alpha, "dropout": 0.05},
         "train_seconds": round(seconds, 1),
         "train_loss": result.training_loss,
