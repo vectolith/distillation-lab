@@ -27,6 +27,8 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
+from chat_format import render_prompt
+
 SYSTEM_PROMPT = (
     "You are a direct, competent assistant. Answer the question that was asked. "
     "Lead with the answer, then the reasoning that matters, then the one caveat that "
@@ -68,16 +70,7 @@ def load_done(out_dir: Path) -> set[str]:
 
 
 def render(tok, seed) -> str:
-    messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": seed["prompt"]},
-    ]
-    try:
-        return tok.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True, enable_thinking=False
-        )
-    except TypeError:
-        return tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    return render_prompt(tok, SYSTEM_PROMPT, seed["prompt"])
 
 
 def main() -> int:
