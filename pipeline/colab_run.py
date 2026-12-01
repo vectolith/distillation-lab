@@ -142,7 +142,10 @@ def main() -> int:
                        "--student", s["student"], "--model-id", s["model_id"],
                        "--corpus-dir", str(corpus), "--out-dir", str(students),
                        "--lr", str(s["lr"]), "--seed", str(s["seed"])]
-                if (out_dir / "checkpoints").is_dir():
+                ckpts = sorted((out_dir / "checkpoints").glob("checkpoint-*")) \
+                    if (out_dir / "checkpoints").is_dir() else []
+                if ckpts:
+                    log("%s: resuming from %s" % (s["student"], ckpts[-1].name))
                     cmd.append("--resume")
                 if sh(cmd) != 0:
                     log(f"{s['student']}: training failed")
