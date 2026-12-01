@@ -4,7 +4,8 @@ __pycache__/
 out/
 /kaggle/
 *.zip
-*.safetensors
-*.bin
+# LoRA adapter weights are deliverables and MUST be tracked
+!students/*/adapter/*.safetensors
+!students/*/adapter/*.bin
 *.pt
 .env
