@@ -1,0 +1,32 @@
+{
+  "fixture": true,
+  "check": "no deterministic defect flags",
+  "threshold": 0.8,
+  "domains": {
+    "reasoning": {
+      "item_count": 2,
+      "passed_count": 1,
+      "pass_rate": 0.5,
+      "failing_item_ids": [
+        "fixture-2"
+      ],
+      "starving": true
+    },
+    "writing": {
+      "item_count": 1,
+      "passed_count": 1,
+      "pass_rate": 1.0,
+      "failing_item_ids": [],
+      "starving": false
+    }
+  },
+  "overall": {
+    "item_count": 3,
+    "passed_count": 2,
+    "pass_rate": 0.6666666666666666,
+    "failing_item_ids": [
+      "fixture-2"
+    ],
+    "starving": true
+  }
+}
