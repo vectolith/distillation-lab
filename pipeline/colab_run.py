@@ -26,9 +26,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
+# beta 3.0.0: both students re-based on the 8B Qwen3 target. 4-bit NF4 + QLoRA r=16 is
+# what makes 8B fit a single 16 GB T4; max-len is decided by probe_8b.py, not assumed.
 STUDENTS = [
-    {"student": "ash-prime", "repo": "ash-prime", "model_id": "Qwen/Qwen3-4B-Instruct-2507", "lr": 1.5e-4, "seed": 11},
-    {"student": "fyr-prima", "repo": "fyr-prima", "model_id": "Qwen/Qwen3-1.7B", "lr": 2e-4, "seed": 29},
+    {"student": "ash-prime", "repo": "ash-prime", "model_id": "Qwen/Qwen3-8B", "lr": 1.5e-4, "seed": 11},
+    {"student": "fyr-prima", "repo": "fyr-prima", "model_id": "Qwen/Qwen3-8B", "lr": 2e-4, "seed": 29},
 ]
 
 
