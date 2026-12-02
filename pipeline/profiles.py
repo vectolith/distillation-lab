@@ -21,8 +21,11 @@ PROFILES = {
                       max_len=1280, grad_accum=8, save_steps=25),
     # Qwen3-2507 only exists for 4B / 30B-A3B / 235B-A22B; the 8B is the hybrid
     # Qwen/Qwen3-8B, which honors enable_thinking=False.
-    "ash-prime-8b": dict(COMMON, model_id="Qwen/Qwen3-8B", lr=2e-4, seed=11,
-                         max_len=1024, grad_accum=16, save_steps=100),
-}
+        "ash-prime-8b": dict(COMMON, model_id="Qwen/Qwen3-8B", lr=1.5e-4, seed=11,
+                             max_len=1024, grad_accum=16, save_steps=100),
+        # Same 8B base, higher lr and its own seed so the pair does not collapse together.
+        "fyr-prima-8b": dict(COMMON, model_id="Qwen/Qwen3-8B", lr=2e-4, seed=29,
+                             max_len=1024, grad_accum=16, save_steps=100),
+    }
 
 DRIVE_CHECKPOINT_DIR_8B = "/content/drive/MyDrive/ash-prime-8b/checkpoints"
