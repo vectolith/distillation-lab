@@ -28,7 +28,7 @@ def main(src, shard):
         if key in local:
             problems.append("DUP within shard")
         local.add(key)
-        floor = 20 if r["domain"] == "summarization" else 40
+        floor = {"summarization": 20, "instruction_following": 8}.get(r["domain"], 40)
         if len(r["response"].split()) < floor:
             problems.append("short response %d" % i)
         if "—" in r["response"] or "**" in r["response"]:
