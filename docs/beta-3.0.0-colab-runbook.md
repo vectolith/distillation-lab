@@ -6,7 +6,7 @@ Notebook: colab/single_t4_train_8b.ipynb
 Qwen/Qwen3-8B, QLoRA r=16 alpha=32 dropout=0.05, 4-bit nf4 double-quant, fp16 compute
 (T4 has no bf16, train_student asserts this), gradient checkpointing, cosine schedule.
 
-Corpus: 2444 records in 23 shards, 24 domains, per domain 94 to 108, teachers
+Corpus: 2744 records in 48 shards, 24 domains, per domain 114 to 117, teachers
 Qwen3-14B 1350 + olly 1094. Split 5% holdout at seed 11, so 2200 train / 244 holdout.
 
 ## Config actually used
@@ -25,7 +25,7 @@ Step maths: 2200 / 16 = 137 optimizer steps per epoch, 275 total, 3 checkpoints.
 3. cell 3 unpack the bundle from Drive/distillation-lab-work, sha256 checked against
    38720b0b96ef4244 (upload fallback if it is not on Drive)
 4. cell 4 install pipeline/requirements.txt
-5. cell 5 loader check - must print total 2444, domains 24
+5. cell 5 loader check - must print total 2744, domains 24
 6. cell 6 VRAM probe, writes students/<student>/vram-probe.json
 7. cell 7 detached training, refuses to start if the probe did not pass
 8. cell 8 tail, cell 9 zip artifacts, cell 10 keep-alive

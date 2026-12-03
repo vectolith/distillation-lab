@@ -14,14 +14,14 @@ QLoRA training, eval harness. No weights live here - see the per-model repos.
 | ASH PRIME | beta 2.0.0 | Qwen3-4B-Instruct-2507 | 1350 records | 322 steps, train_loss 0.8687 |
 | FYR PRIMA | beta 1.0.0 | run42 adapter | 210 records | first FYR release |
 | FYR PRIMA | beta 2.0.0 | Qwen3 | 1350 records | 392 tensors, 196 A/B pairs over 28 layers |
-| Qwen3-8B | beta 3.0.0 | Qwen3-8B | 2444 records | not trained yet: runbook written, run starts from the phone |
+| Qwen3-8B | beta 3.0.0 | Qwen3-8B | 2744 records | not trained yet: runbook written, run starts from the phone |
 
 None of the 2.0.0 tags are renames of a 1.0.0 run. The beta 1.0.0 weights are a separate
 run with a separate digest.
 
 ## Corpus (the beta 3.0.0 target)
 
-2444 records in 23 shards under data/corpus/, 24 domains, every domain between 94 and
+2744 records in 48 shards under data/corpus/, 24 domains, every domain between 114 and
 108 records - no thin tail. Teachers: Qwen3-14B-Instruct-2507 for 1350 records, the
 hand-written olly teacher for 1094. 5% holdout at seed 11, so 2200 train / 244 holdout.
 Total is printed by the loader check in the notebook before training starts.
@@ -54,7 +54,7 @@ without a passing probe.
     pipeline/generate_corpus_vllm.py   batched generation, dedupe, checkpoint every N records
     pipeline/train_student.py       QLoRA, assistant-token loss only, crash-safe checkpoints
     pipeline/run_session.py         probe -> generate -> train -> eval -> pack
-    data/corpus/                    2444 records, 23 shards (beta 3.0.0 corpus)
+    data/corpus/                    2744 records, 48 shards (beta 3.0.0 corpus)
     data/corpus.jsonl               1350 records (2.0.0 corpus)
     eval/items_30.json              the 30 eval items + rubrics
     eval/run_eval_student.py        transcripts + deterministic defect flags
@@ -76,7 +76,7 @@ per-item table exists.
 
     python pipeline/build_seeds.py            # rebuild the seed bank, prints per-domain counts
     python pipeline/generate_corpus_vllm.py --dry-run --out-dir /tmp/c --target 20
-    wc -l data/corpus/*.jsonl | tail -1      # must print 2444
+    wc -l data/corpus/*.jsonl | tail -1      # must print 2744
 
 ## Notes
 
