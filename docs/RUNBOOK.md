@@ -1,5 +1,10 @@
 # RUNBOOK - one unattended Kaggle session
 
+RETIRED. This is the old Kaggle 2x T4 path and it is not used any more: no Kaggle
+kernels, all training happens on Colab free, one T4 at a time. For the live path see
+docs/beta-3.0.0-colab-runbook.md (8B) and colab/single_t4_colab.ipynb (4B). Kept for
+the file structure and the resume notes only.
+
 ## What you need
 
 - Kaggle account, phone-verified (that is what unlocks the free GPU quota).
