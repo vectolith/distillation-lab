@@ -1,51 +1,62 @@
 # Adapter and weight storage
 
-Nothing in this repo is a new home for weights. Weights live in the model repos that
-already exist, and this page is the index so a fresh box can find everything.
+This repo is the one home for the work. The trained SFT adapters live here as files,
+under adapters/, tracked with git-lfs.
 
-## Where things live
+## Files
 
-| What | Where | Size |
+| File | Bytes | sha256 |
 |---|---|---|
-| ASH PRIME beta 1.0.0 / 2.0.0 adapter | vectolith/ash-prime-fyr-prima-artifacts, release adapters-v1, ash-prime-adapter.zip | 124,254,855 B |
-| FYR PRIMA beta 1.0.0 / 2.0.0 adapter | vectolith/ash-prime-fyr-prima-artifacts, release adapters-v1, fyr-prima-adapter.zip | 66,543,439 B |
-| Merged GGUF / model cards | vectolith/ash-prime, vectolith/fyr-prima releases | per tag |
-| Corpus, eval items, notebooks, tooling | this repo | 3.1 MB |
+| adapters/ash-prime-adapter.zip | 124,254,855 | a6500118efb4e758dee820be3cb90405c44708bd05c676c19a2c1ff4f3281020 |
+| adapters/fyr-prima-adapter.zip | 66,543,439 | a215d74eed0ddec62b70b984a8d248b9ada7e668e7aac59811fbe23a58906d82 |
 
-Single download, no part files:
-https://github.com/vectolith/ash-prime-fyr-prima-artifacts/releases/tag/adapters-v1
+Each zip unzips to a single directory containing adapter_model.safetensors,
+adapter_config.json, tokenizer.json, tokenizer_config.json, chat_template.jinja,
+training_args.bin and README.md.
 
-The two split parts under adapters/ash-prime/ in that repo are the same bytes and still
-verify, but the release asset is the one to use.
+- ash-prime-adapter/adapter_model.safetensors = 132,187,888 B
+- fyr-prima-adapter/adapter_model.safetensors = 69,782,384 B
 
-## Verified digests
+## Local mirror on the box
 
-    ash-prime-adapter.zip   sha256 a6500118...81020   124,254,855 B
-    fyr-prima-adapter.zip   sha256 a215d74e...06d82    66,543,439 B
+    /home/sprite/work/adapters-archive/ash-prime-adapter.zip
+    /home/sprite/work/adapters-archive/fyr-prima-adapter.zip
+    /home/sprite/work/adapters-archive/SHA256SUMS.txt
+    /home/sprite/work/adapters-archive/run42/          # sft script, run manifest, graded corpus
 
-Both were reassembled (ash-prime) and unzipped clean before the release was published.
+The local copies are byte-identical to the repo files and were verified with
+sha256sum -c against the original archive checksum manifest, then unzip -t.
+
+## Verifying a copy
+
+    cd adapters && sha256sum ash-prime-adapter.zip fyr-prima-adapter.zip
+    unzip -t ash-prime-adapter.zip
+    unzip -t fyr-prima-adapter.zip
+
+Expected digests are the table above. A clone needs git lfs install first, otherwise
+the zips come down as pointer files.
+
+## Storage note
+
+191 MB of LFS objects total, inside the 1 GB free LFS storage. No release assets and
+no extra URLs are used for weights.
 
 ## Saving a new adapter
 
-    ./tools/save_adapters.sh <adapter_dir> <tag> "notes"          # archive + release + pointer
-    ./tools/save_adapters.sh <adapter_dir> <tag> "notes" --dry-run # local only, no GitHub write
+    ./tools/save_adapters.sh <adapter_dir> <tag> "notes"           # local archive + git commit
+    ./tools/save_adapters.sh <adapter_dir> <tag> "notes" --dry-run # local only
 
-The script refuses a directory with no adapter weights, adapter_config.json or GGUF, and
-refuses anything under 100 KB, so a crashed run cannot be recorded as saved.
-
-It writes the weights to ~/work/adapters-archive/<tag>/ with SHA256SUMS and manifest.json,
-uploads the zip as a release asset on this repo (tag adapters-<tag>), and commits only the
-manifest, checksums and a pointer.json under adapters/<tag>/ to git. Release assets carry no
-LFS quota; git-lfs free tier is 1 GB of storage and 1 GB of monthly bandwidth, which one
-8B adapter pair already eats.
+The script refuses a directory with no adapter weights, adapter_config.json or GGUF,
+and refuses anything under 100 KB, so a crashed run cannot be recorded as saved.
+It writes ~/work/adapters-archive/<tag>/ with SHA256SUMS and manifest.json, zips it,
+copies the zip into adapters/ here, and commits that one file.
 
 ## Session rule
 
-One GPU session at a time. tools/session_guard.sh claim <name> kills every other trainer or
-watcher and registers the new one; tools/session_guard.sh release frees it.
+One GPU session at a time. tools/session_guard.sh claim <name> kills every other trainer
+or watcher and registers the new one; tools/session_guard.sh release frees it.
 
 ## Hugging Face
 
-Not wired up. A new HF account is being created separately, so nothing here pushes to the
-Hub yet. When the account exists, the push path is a single hf upload call on the archive
-directory produced above; no change to the archive layout is needed.
+Not wired up. Nothing here pushes to the Hub; the local archive and this repo are the
+only stores.
