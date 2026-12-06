@@ -15,25 +15,31 @@ QLoRA training, eval harness. No weights live here - see the per-model repos.
 | ASH PRIME | beta 2.0.0 | Qwen3-4B-Instruct-2507 | 1350 records | 322 steps, train_loss 0.8687 |
 | FYR PRIMA | beta 1.0.0 | run42 adapter | 210 records | first FYR release |
 | FYR PRIMA | beta 2.0.0 | Qwen3 | 1350 records | 392 tensors, 196 A/B pairs over 28 layers |
-| Qwen3-8B | beta 3.0.0 | Qwen3-8B | 2744 records | not trained yet: runbook written, run starts from the phone |
+| ASH PRIME | beta 3.0.0 | gemini-2.5-flash | 1500 records | Vertex supervised tuning, adapter size 4, dataset built and validated, not submitted yet |
 
 None of the 2.0.0 tags are renames of a 1.0.0 run. The beta 1.0.0 weights are a separate
 run with a separate digest.
 
 ## Corpus (the beta 3.0.0 target)
 
-2744 records in 48 shards under data/corpus/, 24 domains, every domain between 114 and
-108 records - no thin tail. Teachers: Qwen3-14B-Instruct-2507 for 1350 records, the
-hand-written olly teacher for 1094. 5% holdout at seed 11, so 2200 train / 244 holdout.
-Total is printed by the loader check in the notebook before training starts.
+1500 records in data/corpus/, 24 domains, every domain between 49 and 84 records.
+One teacher: olly, hand-authored, no distillation from another model. Stratified 10%
+holdout at seed 11 with a floor of 2 validation examples per domain, so 1349 train /
+151 val and every domain is scored. The per-domain table is generated, never typed:
+python pipeline/vertex_dataset.py prints it and writes data/vertex/coverage.json.
 
-data/corpus.jsonl is the older 1350-record single-teacher corpus, kept because the
-2.0.0 runs were trained on it.
+The 1350 Qwen3-14B-Instruct-2507 records are archived at data/archive/qwen3-14b/ and are
+not part of any dataset. data/corpus.jsonl is the older 1350-record 2.0.0 corpus, kept
+because the 2.0.0 runs were trained on it.
 
 ## Where it actually runs
 
-Colab free, one T4 at a time. No Kaggle kernels: the 2x T4 path in the old docs is
-gone, and nothing here needs a second card.
+Current target: Vertex AI supervised tuning of gemini-2.5-flash, us multi-region, no
+GPU of ours involved. Dataset build, submission and evaluation are in docs/vertex.md.
+
+The Colab T4 student path below is retired for beta 3.0.0 and kept because the 2.0.0
+4B adapters were trained that way. No Kaggle kernels: the 2x T4 path in the old docs
+is gone, and nothing here needs a second card.
 
 | Piece | Choice |
 |---|---|

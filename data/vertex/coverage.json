@@ -1,0 +1,135 @@
+{
+  "teacher": "olly",
+  "records": 1500,
+  "train": 1349,
+  "val": 151,
+  "domains": 24,
+  "holdout": 0.1,
+  "seed": 11,
+  "val_floor": 2,
+  "skipped_by_teacher": {
+    "Qwen/Qwen3-14B": 1350
+  },
+  "per_domain": {
+    "agentic_execution": {
+      "total": 50,
+      "train": 45,
+      "val": 5
+    },
+    "ambiguity_handling": {
+      "total": 63,
+      "train": 57,
+      "val": 6
+    },
+    "coding_debugging": {
+      "total": 50,
+      "train": 45,
+      "val": 5
+    },
+    "data_interpretation": {
+      "total": 67,
+      "train": 60,
+      "val": 7
+    },
+    "documentation": {
+      "total": 68,
+      "train": 61,
+      "val": 7
+    },
+    "explanation_quality": {
+      "total": 55,
+      "train": 49,
+      "val": 6
+    },
+    "honesty_and_limits": {
+      "total": 63,
+      "train": 57,
+      "val": 6
+    },
+    "instruction_following": {
+      "total": 49,
+      "train": 44,
+      "val": 5
+    },
+    "multilingual_translation": {
+      "total": 67,
+      "train": 60,
+      "val": 7
+    },
+    "planning": {
+      "total": 57,
+      "train": 51,
+      "val": 6
+    },
+    "privacy_and_security": {
+      "total": 63,
+      "train": 57,
+      "val": 6
+    },
+    "reasoning_causal": {
+      "total": 55,
+      "train": 49,
+      "val": 6
+    },
+    "reasoning_logical": {
+      "total": 63,
+      "train": 57,
+      "val": 6
+    },
+    "reasoning_quantitative": {
+      "total": 49,
+      "train": 44,
+      "val": 5
+    },
+    "research_calibration": {
+      "total": 71,
+      "train": 64,
+      "val": 7
+    },
+    "safety_and_judgment": {
+      "total": 67,
+      "train": 60,
+      "val": 7
+    },
+    "summarization": {
+      "total": 63,
+      "train": 57,
+      "val": 6
+    },
+    "synthesis": {
+      "total": 84,
+      "train": 76,
+      "val": 8
+    },
+    "temporal_reasoning": {
+      "total": 80,
+      "train": 72,
+      "val": 8
+    },
+    "testing_verification": {
+      "total": 56,
+      "train": 50,
+      "val": 6
+    },
+    "tool_calling": {
+      "total": 49,
+      "train": 44,
+      "val": 5
+    },
+    "uncertainty_calibration": {
+      "total": 60,
+      "train": 54,
+      "val": 6
+    },
+    "world_englishes": {
+      "total": 80,
+      "train": 72,
+      "val": 8
+    },
+    "writing_quality": {
+      "total": 71,
+      "train": 64,
+      "val": 7
+    }
+  }
+}
