@@ -2,106 +2,106 @@
   "domains": 24,
   "per_domain": {
     "agentic_execution": {
-      "train": 47,
-      "val": 2
+      "train": 42,
+      "val": 5
     },
     "ambiguity_handling": {
-      "train": 56,
+      "train": 50,
       "val": 6
     },
     "coding_debugging": {
-      "train": 47,
-      "val": 2
+      "train": 42,
+      "val": 5
     },
     "data_interpretation": {
-      "train": 59,
-      "val": 7
-    },
-    "documentation": {
-      "train": 59,
-      "val": 7
-    },
-    "explanation_quality": {
-      "train": 49,
-      "val": 5
-    },
-    "honesty_and_limits": {
-      "train": 55,
-      "val": 6
-    },
-    "instruction_following": {
-      "train": 44,
-      "val": 4
-    },
-    "multilingual_translation": {
-      "train": 57,
-      "val": 7
-    },
-    "planning": {
-      "train": 49,
-      "val": 5
-    },
-    "privacy_and_security": {
-      "train": 54,
-      "val": 6
-    },
-    "reasoning_causal": {
-      "train": 50,
-      "val": 5
-    },
-    "reasoning_logical": {
-      "train": 54,
-      "val": 6
-    },
-    "reasoning_quantitative": {
-      "train": 43,
-      "val": 4
-    },
-    "research_calibration": {
-      "train": 61,
-      "val": 7
-    },
-    "safety_and_judgment": {
-      "train": 55,
-      "val": 7
-    },
-    "summarization": {
       "train": 53,
       "val": 6
     },
-    "synthesis": {
-      "train": 74,
-      "val": 8
-    },
-    "temporal_reasoning": {
-      "train": 70,
-      "val": 8
-    },
-    "testing_verification": {
-      "train": 49,
-      "val": 6
-    },
-    "tool_calling": {
-      "train": 42,
-      "val": 4
-    },
-    "uncertainty_calibration": {
+    "documentation": {
       "train": 52,
       "val": 6
     },
-    "world_englishes": {
-      "train": 71,
-      "val": 8
+    "explanation_quality": {
+      "train": 43,
+      "val": 5
     },
-    "writing_quality": {
+    "honesty_and_limits": {
+      "train": 49,
+      "val": 6
+    },
+    "instruction_following": {
+      "train": 40,
+      "val": 4
+    },
+    "multilingual_translation": {
+      "train": 51,
+      "val": 6
+    },
+    "planning": {
+      "train": 44,
+      "val": 5
+    },
+    "privacy_and_security": {
+      "train": 49,
+      "val": 5
+    },
+    "reasoning_causal": {
+      "train": 45,
+      "val": 5
+    },
+    "reasoning_logical": {
+      "train": 49,
+      "val": 5
+    },
+    "reasoning_quantitative": {
+      "train": 39,
+      "val": 4
+    },
+    "research_calibration": {
+      "train": 55,
+      "val": 6
+    },
+    "safety_and_judgment": {
+      "train": 49,
+      "val": 5
+    },
+    "summarization": {
+      "train": 47,
+      "val": 5
+    },
+    "synthesis": {
+      "train": 66,
+      "val": 7
+    },
+    "temporal_reasoning": {
+      "train": 62,
+      "val": 7
+    },
+    "testing_verification": {
+      "train": 43,
+      "val": 5
+    },
+    "tool_calling": {
+      "train": 37,
+      "val": 4
+    },
+    "uncertainty_calibration": {
+      "train": 46,
+      "val": 5
+    },
+    "world_englishes": {
       "train": 63,
       "val": 7
+    },
+    "writing_quality": {
+      "train": 56,
+      "val": 6
     }
   },
-  "train_examples": 1313,
+  "train_examples": 1172,
   "train_path": "data/vertex/train.jsonl",
-  "train_sha256": "a0fb3479ad077a4d183c920955efcdf402e925ed7456994c4e45675717a6cb38",
-  "val_examples": 139,
+  "train_sha256": "71820a3c24bff17ce2a1292a8b788eda050581ea20d0a986b138d138f326ce17",
+  "val_examples": 130,
   "val_path": "data/vertex/val.jsonl",
-  "val_sha256": "f0bd10f3fa732df009e86c7a032a68b0e4ac64fb60fe2c3ce9a816f5f9c492f8"
+  "val_sha256": "74954efae4b8a04d76c973779510e575559fca52fc9c175b49331083669aaa2e"
 }

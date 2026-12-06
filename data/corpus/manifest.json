@@ -1,113 +1,112 @@
 {
   "schema": "vectolith/distillation-lab-corpus/2.0",
   "teacher": "olly",
-  "student": "Qwen/Qwen3-8B",
   "release": "beta 3.0.0",
-  "total_records": 1394,
-  "train_records": 1255,
-  "holdout_records": 139,
-  "holdout_fraction": 0.0997,
+  "total_records": 1302,
+  "train_records": 1172,
+  "holdout_records": 130,
+  "holdout_fraction": 0.0998,
   "holdout_rule": "90/10 stratified by domain, seeded per-domain shuffle",
   "split_seed": 11,
   "domains": 24,
-  "shards": 21,
+  "shards": 20,
   "shard_size": 60,
   "per_domain": {
     "agentic_execution": {
-      "train": 18,
-      "holdout": 2
-    },
-    "ambiguity_handling": {
-      "train": 57,
-      "holdout": 6
-    },
-    "coding_debugging": {
-      "train": 18,
-      "holdout": 2
-    },
-    "data_interpretation": {
-      "train": 60,
-      "holdout": 7
-    },
-    "documentation": {
-      "train": 61,
-      "holdout": 7
-    },
-    "explanation_quality": {
-      "train": 50,
-      "holdout": 5
-    },
-    "honesty_and_limits": {
-      "train": 57,
-      "holdout": 6
-    },
-    "instruction_following": {
-      "train": 33,
-      "holdout": 4
-    },
-    "multilingual_translation": {
-      "train": 60,
-      "holdout": 7
-    },
-    "planning": {
       "train": 42,
       "holdout": 5
     },
-    "privacy_and_security": {
-      "train": 57,
+    "ambiguity_handling": {
+      "train": 50,
       "holdout": 6
     },
+    "coding_debugging": {
+      "train": 42,
+      "holdout": 5
+    },
+    "data_interpretation": {
+      "train": 53,
+      "holdout": 6
+    },
+    "documentation": {
+      "train": 52,
+      "holdout": 6
+    },
+    "explanation_quality": {
+      "train": 43,
+      "holdout": 5
+    },
+    "honesty_and_limits": {
+      "train": 49,
+      "holdout": 6
+    },
+    "instruction_following": {
+      "train": 40,
+      "holdout": 4
+    },
+    "multilingual_translation": {
+      "train": 51,
+      "holdout": 6
+    },
+    "planning": {
+      "train": 44,
+      "holdout": 5
+    },
+    "privacy_and_security": {
+      "train": 49,
+      "holdout": 5
+    },
     "reasoning_causal": {
-      "train": 50,
+      "train": 45,
       "holdout": 5
     },
     "reasoning_logical": {
-      "train": 57,
-      "holdout": 6
+      "train": 49,
+      "holdout": 5
     },
     "reasoning_quantitative": {
-      "train": 33,
+      "train": 39,
       "holdout": 4
     },
     "research_calibration": {
-      "train": 64,
-      "holdout": 7
+      "train": 55,
+      "holdout": 6
     },
     "safety_and_judgment": {
-      "train": 60,
-      "holdout": 7
+      "train": 49,
+      "holdout": 5
     },
     "summarization": {
-      "train": 57,
-      "holdout": 6
+      "train": 47,
+      "holdout": 5
     },
     "synthesis": {
-      "train": 76,
-      "holdout": 8
+      "train": 66,
+      "holdout": 7
     },
     "temporal_reasoning": {
-      "train": 72,
-      "holdout": 8
+      "train": 62,
+      "holdout": 7
     },
     "testing_verification": {
-      "train": 50,
-      "holdout": 6
+      "train": 43,
+      "holdout": 5
     },
     "tool_calling": {
-      "train": 33,
+      "train": 37,
       "holdout": 4
     },
     "uncertainty_calibration": {
-      "train": 54,
-      "holdout": 6
+      "train": 46,
+      "holdout": 5
     },
     "world_englishes": {
-      "train": 72,
-      "holdout": 8
+      "train": 63,
+      "holdout": 7
     },
     "writing_quality": {
-      "train": 64,
-      "holdout": 7
+      "train": 56,
+      "holdout": 6
     }
   },
   "files": {
@@ -115,113 +114,108 @@
       {
         "path": "data/corpus/corpus-000.jsonl",
         "records": 60,
-        "sha256": "df497aa9bcc8c4b5e6708ff2a76cf6e051eb8db4ec01a1abbf78c3a0994a613c"
+        "sha256": "a688c19b7df8dc4681ce7e51e4734556838abf259e791d4c4562b99763b8909b"
       },
       {
         "path": "data/corpus/corpus-001.jsonl",
         "records": 60,
-        "sha256": "230109670486002f90bb94fa5cef7fc4abe7175c0293bb8e694899c62e5d8e5d"
+        "sha256": "277edca18ca9a721ade5d0f50ddc03425874454095d5b99f2c3f045ee0d46019"
       },
       {
         "path": "data/corpus/corpus-002.jsonl",
         "records": 60,
-        "sha256": "e6a1640b1a92d36ea077a5ed5baf0f8e979211100e265b90858f35ca1a52a27a"
+        "sha256": "5915163c6f6de12ed2558e6bbc63217e89828362fbd1ecc316ed48ce1f89627f"
       },
       {
         "path": "data/corpus/corpus-003.jsonl",
         "records": 60,
-        "sha256": "bc3ccda1fa0df1eb581b7929270791fb62295f5c716aec9cc50b1f8fe9d3eeae"
+        "sha256": "973019204815a2896965da8126ab9a125157baa11acb48625082ffb32d5a5c12"
       },
       {
         "path": "data/corpus/corpus-004.jsonl",
         "records": 60,
-        "sha256": "81d302efbd136032357e67f58bfba00da5573888ef5bde103828dd4f002e338e"
+        "sha256": "8335a5bcdea6a28fce6cffad255cefb35eb760e4d5431dc4c166ac75ec17232b"
       },
       {
         "path": "data/corpus/corpus-005.jsonl",
         "records": 60,
-        "sha256": "66c02c17c64721ed798793b1c1fd628899610fe52e643179a97d5f54ea144c52"
+        "sha256": "897f51ed68f56e54e7a6b082b126c48b32a65be6f5007110966e39e29b02f944"
       },
       {
         "path": "data/corpus/corpus-006.jsonl",
         "records": 60,
-        "sha256": "0f65edb89a0cac9ae70cc3ea720bd109590f35c0b374d25e5c836a37edca3a2c"
+        "sha256": "06e8be884a83c09caaa08c5bd2f6185459c59232c2159bb69708d79362bf0a31"
       },
       {
         "path": "data/corpus/corpus-007.jsonl",
         "records": 60,
-        "sha256": "03b64c772b33f66123a2326dbcd735af8a9ac056b344812a1dcadd61d39088fa"
+        "sha256": "5bcb585a85725e29179f7438f5890912d2ce5188cb28d15f49e576807cc7e94e"
       },
       {
         "path": "data/corpus/corpus-008.jsonl",
         "records": 60,
-        "sha256": "c7971554c52bf993a4c5e9566f0ec70ba2c722ed0aa817aaae03488f611dc09c"
+        "sha256": "3f8c70170b045e3bd025fdc42aed4e66c852b50c15fe8c4606841a31fb831341"
       },
       {
         "path": "data/corpus/corpus-009.jsonl",
         "records": 60,
-        "sha256": "f04b041541e95931fa4ed22b74af2b92d668fc366f55f75c74250024ee8000c7"
+        "sha256": "0322de87be098f75df222820b7395bab11c014e023b7186955e5c87d83bfab7f"
       },
       {
         "path": "data/corpus/corpus-010.jsonl",
         "records": 60,
-        "sha256": "f70ab452289ec2a5c6b4ae2b401dca10d5ece7b64a1ce5ca09602574ee6243bd"
+        "sha256": "e85aac09dcb6b3d75aae4290cc23a048f562a4fa38fc196ea7c709cc87dee3d2"
       },
       {
         "path": "data/corpus/corpus-011.jsonl",
         "records": 60,
-        "sha256": "7c16d2af4becc4cf419b9fd94a3b6fe527aa6d6c3df1c810fd6c2850e57eb871"
+        "sha256": "40139ab49893bc4af40d590b1be9969145798f082f62b58c69a64975097dc79e"
       },
       {
         "path": "data/corpus/corpus-012.jsonl",
         "records": 60,
-        "sha256": "bb36b07b19081d27fc94bd21fd36c1c25814e21786dd92d0ed7d9c0bef9e0da9"
+        "sha256": "8e5acae395d78946911a0843315346b6483a91843597d42784aaca5e26306fc1"
       },
       {
         "path": "data/corpus/corpus-013.jsonl",
         "records": 60,
-        "sha256": "d3d269b5dee7d2e4cb6c13f9bdf720834c8ede3452afb7e649f5e616beb4cf97"
+        "sha256": "29204ab13ebb0e75e04d785aaca8ddd357d66c1c0ca43379420c9cb8b345f229"
       },
       {
         "path": "data/corpus/corpus-014.jsonl",
         "records": 60,
-        "sha256": "c0f6069f1313b9c2c74264d3a25100b5c8bc27ea178d50414e77045394ca2db7"
+        "sha256": "7d2c1bc9292c0d3b5511bd1d817de443b602846f4e3a0a568db74f3ba3e682fe"
       },
       {
         "path": "data/corpus/corpus-015.jsonl",
         "records": 60,
-        "sha256": "951b43c9b1ad0c8cf358179c07357730183801a460b88ffb197b5c6f0735cdfd"
+        "sha256": "de04e7aa4c564d772bdf5492859749a1e4feaf5009c7a869bcc3cf6a73dcb3a6"
       },
       {
         "path": "data/corpus/corpus-016.jsonl",
         "records": 60,
-        "sha256": "f4c9ef7e6887ad6fdb581a9ab647f8296a286bb965e0425cd6d485e91493fb4c"
+        "sha256": "89d0bc247a626ea55f5a8349ed80e41a8c75b49320139cb14df005c2361f3fce"
       },
       {
         "path": "data/corpus/corpus-017.jsonl",
         "records": 60,
-        "sha256": "df0c7eaaddb7fcc80cc8f9555f00b361bc4998f073b2880c7960e376a9628c6d"
+        "sha256": "2a3b68b7279ab8fa6867f8ed8120711843b4afbec5612a6c076691bcace9ca28"
       },
       {
         "path": "data/corpus/corpus-018.jsonl",
         "records": 60,
-        "sha256": "849ed681458c85a431ebec75443434b02b75304469200a96b0db55b5e458c3c5"
+        "sha256": "5a7066f2a64cc7e3508086ec0e8f8e37f1895719cea932a1b823e3ff82b9d11d"
       },
       {
         "path": "data/corpus/corpus-019.jsonl",
-        "records": 60,
-        "sha256": "077b21217b569d5312a0cc7d1677bc394c231a2f8b7bab1680778b499b12ed2d"
-      },
-      {
-        "path": "data/corpus/corpus-020.jsonl",
-        "records": 55,
-        "sha256": "83bb924cb6dbfbf47e4a0e52ad879617c607fe2565ae4618dd274ceaa40d4871"
+        "records": 32,
+        "sha256": "3ae3a0661587a258d19976287df82daddb9d864326ed75a6deeea573fecd0622"
       }
     ],
     "holdout": {
       "path": "data/holdout/holdout.jsonl",
-      "records": 139,
-      "sha256": "a8565acebb794e45559029915934d7f0d0f364b907da304a5f650049b4f94192"
+      "records": 130,
+      "sha256": "e0b7b779700ea52377b1f9709290bb9131f7cf9e7fb1e8464bf1befd988435c7"
     }
   }
 }
