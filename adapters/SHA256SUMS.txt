@@ -1,2 +1,0 @@
-a6500118efb4e758dee820be3cb90405c44708bd05c676c19a2c1ff4f3281020  ash-prime-adapter.zip
-a215d74eed0ddec62b70b984a8d248b9ada7e668e7aac59811fbe23a58906d82  fyr-prima-adapter.zip
