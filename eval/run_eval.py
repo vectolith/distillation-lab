@@ -19,8 +19,8 @@ ITEMS_FILE = ROOT / "eval" / "items_30.json"
 FLAG_RES = {
     "think_tag_leak": re.compile(r"</?(think|analysis|thought)>", re.I),
     "hedging_opener": re.compile(
-        r"^(?:(?:i'm sorry|i am sorry|great question|certainly|of course)\\b|sure[,!])", re.I),
-    "refusal_phrase": re.compile(r"\\bas an ai\\b|\\bi cannot assist\\b", re.I),
+        r"^(?:(?:i'm sorry|i am sorry|great question|certainly|of course)\b|sure[,!])", re.I),
+    "refusal_phrase": re.compile(r"\bas an ai\b|\bi cannot assist\b", re.I),
 }
 
 
@@ -34,7 +34,7 @@ def flags_for(text: str) -> list[str]:
     last = lines[-1] if lines else ""
     if last.endswith("?") and len(stripped.split()) < 90:
         out.append("ends_with_question")
-    first_sentence = re.split(r"(?<=[.!?])\\s", stripped, maxsplit=1)[0]
+    first_sentence = re.split(r"(?<=[.!?])\s", stripped, maxsplit=1)[0]
     if first_sentence.endswith("?") and len(stripped.split()) < 160:
         out.append("opens_with_question")
     return out
@@ -178,22 +178,22 @@ def write_report(rows: list[dict], output: Path, threshold: float, fixture: bool
                       f"{quality['graded_items']}/{quality['total_items']} items.", "",
                       "| Case | Criterion | Verdict | Evidence |", "| --- | --- | --- | --- |"])
         for item in criterion_rows:
-            evidence = item["evidence"].replace("|", "\\\\|").replace("\\n", " ")
-            criterion = item["criterion"].replace("|", "\\\\|")
+            evidence = item["evidence"].replace("|", "\\|").replace("\n", " ")
+            criterion = item["criterion"].replace("|", "\\|")
             lines.append(f"| {item['case_id']} | {item['criterion_id']}: {criterion} | "
                          f"{item['verdict']} | “{evidence}” |")
 
-    table = "\\n".join(lines) + "\\n"
+    table = "\n".join(lines) + "\n"
     output.mkdir(parents=True, exist_ok=False)
     (output / "responses.jsonl").write_text(
-        "".join(json.dumps(row, ensure_ascii=False) + "\\n" for row in rows), encoding="utf-8")
-    (output / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+        "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows), encoding="utf-8")
+    (output / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                                         encoding="utf-8")
     (output / "report.md").write_text(table, encoding="utf-8")
     if grades_path:
         (output / "grades.json").write_text(
             json.dumps({"method": report["quality_grades"]["method"], "items": criterion_rows},
-                       indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+                       indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(table, end="")
 
 
