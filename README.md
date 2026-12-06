@@ -4,7 +4,8 @@ Shared pipeline for the ASH PRIME / FYR PRIMA line: teacher panel, corpus genera
 QLoRA training, eval harness. No weights live here - see the per-model repos.
 
 - Weights + cards: [ash-prime](https://github.com/vectolith/ash-prime/releases), [fyr-prima](https://github.com/vectolith/fyr-prima/releases)
-- Adapter archive (private, only copy): vectolith/ash-prime-fyr-prima-adapters
+- Adapter archive (private, only copy): [ash-prime-fyr-prima-artifacts](https://github.com/vectolith/ash-prime-fyr-prima-artifacts/releases/tag/adapters-v1) - single-file zips, digests in docs/adapters.md
+- Tools: tools/save_adapters.sh (archive + release asset + git pointer), tools/session_guard.sh (one session at a time) - see docs/adapters.md
 
 ## Releases
 
