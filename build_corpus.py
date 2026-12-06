@@ -192,15 +192,38 @@ def _github_token() -> str:
     try:
         from kaggle_secrets import UserSecretsClient  # type: ignore
 
-        return (UserSecretsClient().get_secret("GITHUB_TOKEN") or "").strip()
+        client = UserSecretsClient()
+        for key in ("GITHUB_TOKEN", "GH_TOKEN"):
+            try:
+                value = (client.get_secret(key) or "").strip()
+            except Exception:
+                continue
+            if value:
+                return value
     except Exception:
-        return ""
+        pass
+    return ""
 
 
 def _looks_like_corpus_root(path: str) -> bool:
     return os.path.isdir(os.path.join(path, "data", "corpus")) and os.path.isfile(
         os.path.join(path, "data", "holdout", "holdout.jsonl")
     )
+
+
+def _setup_block(detail: str = "") -> str:
+    """One message that names everything the run still needs, so a session shows it all at once."""
+    rows = [
+        ("GITHUB_TOKEN", bool(_github_token()), "read-only token, Contents: Read-only on the private repo"),
+        ("MODEL_ID", bool(resolve_model_id()), "the private checkpoint id, as a Kaggle secret"),
+        ("HF_TOKEN", bool(resolve_hf_token()), "write token for the adapter repo"),
+    ]
+    lines = ([detail, ""] if detail else []) + ["=== ASH PRIME v9 setup check ==="]
+    for name, present, why in rows:
+        lines.append(f"{'ok  ' if present else 'MISS'} {name}: {why}")
+    lines.append("")
+    lines.append("Add what is missing under Add-ons > Secrets in the notebook, then restart the session.")
+    return "\n".join(lines)
 
 
 def _fetch_repo(dest: str) -> str:
@@ -214,9 +237,19 @@ def _fetch_repo(dest: str) -> str:
         with urllib.request.urlopen(request, timeout=180) as response:
             payload = response.read()
     except urllib.error.HTTPError as exc:
+        if token:
+            raise SystemExit(
+                _setup_block(
+                    f"GitHub refused the token for {REPO} (HTTP {exc.code}). The token must be "
+                    "fine-grained, scoped to that one repository, with Contents: Read-only."
+                )
+            )
         raise SystemExit(
-            f"cannot fetch {REPO} (HTTP {exc.code}). Add a read-only GitHub token as the "
-            "Kaggle secret GITHUB_TOKEN, or place the corpus under data/corpus/."
+            _setup_block(
+                f"cannot fetch {REPO} (HTTP {exc.code}): the repository is private, so the corpus "
+                "needs a token. Add a read-only GitHub token as the Kaggle secret GITHUB_TOKEN, "
+                "or place the corpus under data/corpus/."
+            )
         )
     except urllib.error.URLError as exc:
         raise SystemExit(f"cannot reach GitHub: {exc.reason}")
@@ -454,8 +487,15 @@ def main() -> int:
         elif arg.startswith("--corpus-dir="):
             explicit = arg.split("=", 1)[1]
 
+    local_root = next(
+        (c for c in [explicit, ".", os.path.dirname(os.path.abspath(__file__)), ".."] if c and _looks_like_corpus_root(c)),
+        None,
+    )
+
     root = locate_source(explicit)
     print(f"source root: {root}")
+    if local_root is None:
+        print(_setup_block())
 
     # keep the push helper next to the scripts when the archive was the only source
     for helper in ("push_adapters.py",):
