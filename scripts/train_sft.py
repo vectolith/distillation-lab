@@ -493,13 +493,20 @@ def main() -> int:
     if trainer is None or artifacts is None:
         return 1
 
-    # retry any epoch whose push failed, once, before finishing
+    # Retry each failed epoch once. A remaining failure aborts the run so
+    # the notebook cannot produce a seemingly successful ZIP with missing hub epochs.
     if artifacts.failed and is_main():
-        say(f"retrying {len(artifacts.failed)} failed push(es)")
+        say(f"retrying {len(artifacts.failed)} failed push(es) once")
         for epoch in list(artifacts.failed):
             path = os.path.join(OUTPUT_DIR, f"epoch{epoch}")
             if push_epoch(epoch, path, {}):
                 artifacts.failed.remove(epoch)
+
+    if artifacts.failed:
+        raise RuntimeError(
+            f"Hub upload failed after one retry for epoch(s): {artifacts.failed}. "
+            "Run is failed; do not archive or treat these adapters as complete."
+        )
 
     wall = time.time() - started
     train_losses = [
