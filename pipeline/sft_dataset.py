@@ -1,4 +1,4 @@
-"""Corpus -> Gemini supervised fine-tuning files.
+"""Corpus -> ASH PRIME supervised fine-tuning files.
 
 Reads data/corpus/*.jsonl (train) and data/holdout/holdout.jsonl (val), writes
 data/vertex/train.jsonl and data/vertex/val.jsonl in the shape the tuning service

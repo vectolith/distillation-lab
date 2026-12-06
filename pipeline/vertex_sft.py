@@ -1,4 +1,4 @@
-"""Submit and track a Gemini supervised fine-tuning job on Vertex AI.
+"""Submit and track an ASH PRIME supervised fine-tuning job on Vertex AI.
 
     python3 pipeline/vertex_sft.py --project "$GOOGLE_CLOUD_PROJECT" --bucket gs://...
     python3 pipeline/vertex_sft.py --project ... --bucket ... --dry-run
@@ -16,7 +16,22 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 VERTEX = REPO / "data" / "vertex"
 JOB_FILE = VERTEX / "job.json"
-BASE_MODEL = "gemini-2.5-flash"
+PRIVATE_ENV = Path.home() / "work" / ".private" / "model.env"
+
+
+def model_id() -> str:
+    """Base checkpoint id, kept out of the repo in a private env file."""
+    value = os.environ.get("MODEL_ID", "").strip()
+    if value:
+        return value
+    if PRIVATE_ENV.exists():
+        for line in PRIVATE_ENV.read_text().splitlines():
+            if line.startswith("MODEL_ID="):
+                return line.split("=", 1)[1].strip().strip('"')
+    return ""
+
+
+BASE_MODEL = model_id()
 ADAPTER_SIZE = "ADAPTER_SIZE_FOUR"
 TUNING_MODE = "TUNING_MODE_PEFT_ADAPTER"
 TERMINAL = {"JOB_STATE_SUCCEEDED", "JOB_STATE_FAILED", "JOB_STATE_CANCELLED",
@@ -98,7 +113,7 @@ def main() -> int:
     ap.add_argument("--project", default=os.environ.get("GOOGLE_CLOUD_PROJECT"))
     ap.add_argument("--bucket", default=os.environ.get("SFT_BUCKET"))
     ap.add_argument("--location", default="us")
-    ap.add_argument("--display-name", default="ash-prime-gemini-2.5-flash")
+    ap.add_argument("--display-name", default="ash-prime")
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--timeout", type=int, default=6 * 3600)
     ap.add_argument("--interval", type=int, default=60)
@@ -107,6 +122,8 @@ def main() -> int:
     args = ap.parse_args()
     if not args.project:
         ap.error("--project or GOOGLE_CLOUD_PROJECT is required")
+    if not BASE_MODEL:
+        raise SystemExit("MODEL_ID is not set (put it in ~/work/.private/model.env)")
 
     from google import genai
 
@@ -125,7 +142,7 @@ def main() -> int:
 
     manifest_path = VERTEX / "manifest.json"
     if not manifest_path.exists():
-        raise SystemExit("run pipeline/gemini_sft_data.py first")
+        raise SystemExit("run pipeline/sft_dataset.py first")
     manifest = json.loads(manifest_path.read_text())
     files = {"train": VERTEX / "train.jsonl", "val": VERTEX / "val.jsonl"}
     for path in files.values():

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One Gemini supervised fine-tuning session, start to finish.
+# One ASH PRIME supervised fine-tuning session, start to finish.
 #
 #   ./tools/run_vertex_sft.sh            export, upload, submit, poll
 #   ./tools/run_vertex_sft.sh dry-run    export and config check, submits nothing
@@ -18,7 +18,7 @@ if [ -z "${GOOGLE_CLOUD_PROJECT:-}" ]; then
 fi
 
 echo "== export =="
-"$PY" pipeline/gemini_sft_data.py
+"$PY" pipeline/sft_dataset.py
 
 case "$MODE" in
   dry-run)

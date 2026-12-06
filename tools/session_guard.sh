@@ -10,7 +10,7 @@
 set -o pipefail
 
 STATE=/home/sprite/.olly/session
-PATTERNS='vertex_sft\.py|gemini_sft_data\.py|run_vertex_sft\.sh|run_eval\.py'
+PATTERNS='vertex_sft\.py|sft_dataset\.py|run_vertex_sft\.sh|run_eval\.py'
 
 running() {
   pgrep -af "$PATTERNS" 2>/dev/null | grep -v 'session_guard' | grep -v 'grep'

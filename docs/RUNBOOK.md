@@ -1,4 +1,4 @@
-# RUNBOOK - Gemini supervised fine-tuning
+# RUNBOOK - ASH PRIME supervised fine-tuning
 
 One session, one job. Everything below runs on the box or from the Google Cloud
 console; nothing needs a GPU.
@@ -18,7 +18,7 @@ bucket.
 
 ## 1. Export the data
 
-    python3 pipeline/gemini_sft_data.py
+    python3 pipeline/sft_dataset.py
 
 Writes data/vertex/train.jsonl and data/vertex/val.jsonl plus manifest.json. The
 exporter refuses a record that is not exactly one user turn followed by one model
@@ -33,7 +33,7 @@ side.
     ./tools/run_vertex_sft.sh
 
 That runs the export, uploads both files to $BUCKET/data/, submits the job to
-gemini-2.5-flash in us with adapter size 4, and polls until the job leaves the
+the base checkpoint named by MODEL_ID in us with adapter size 4, and polls until the job leaves the
 running state. It prints the tuned endpoint resource name when it finishes, and
 writes the job name to data/vertex/job.json.
 
@@ -62,7 +62,7 @@ tag.
 
 ## Resume after a failure
 
-- Export: rerun pipeline/gemini_sft_data.py, it overwrites cleanly.
+- Export: rerun pipeline/sft_dataset.py, it overwrites cleanly.
 - Upload: rerun tools/run_vertex_sft.sh, gcloud storage rsync skips identical files.
 - Job: ./tools/run_vertex_sft.sh status polls the job named in data/vertex/job.json.
   A failed job is reported with its error message; nothing is resubmitted silently.

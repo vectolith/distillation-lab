@@ -3,8 +3,8 @@
 Corpus and tuning path for the ASH PRIME / FYR PRIMA line. No weights live here.
 
 The teacher is olly, and olly only: every record in the corpus is hand-written.
-The tuning target is Google's foundational model, Gemini 2.5 Flash, tuned with
-supervised fine-tuning on Vertex AI. Nothing is trained on a local GPU and no
+The tuning targets are ASH PRIME and FYR PRIMA, each produced by a supervised
+fine-tuning run over this corpus. Nothing is trained on a local GPU and no
 third-party teacher contributes to the corpus.
 
 ## Corpus
@@ -20,7 +20,8 @@ carries the counts, the per-domain table and a sha256 per file.
 
 | Piece | Choice |
 |---|---|
-| Base model | gemini-2.5-flash |
+| Adapters | ASH PRIME (Vertex run), FYR PRIMA (free-tier run) |
+| Base checkpoint | MODEL_ID, supplied at run time, never stored in this repo |
 | Method | supervised fine-tuning on Vertex AI |
 | Region | us (multi-region) |
 | Adapter size | 4 |
@@ -36,7 +37,7 @@ sides of the split.
     data/holdout/holdout.jsonl      holdout records (90/10 stratified, seed 11)
     data/vertex/                    exported tuning files + manifest
     pipeline/rebuild_olly_corpus.py olly-only rebuild + stratified split + manifest
-    pipeline/gemini_sft_data.py     corpus -> train.jsonl / val.jsonl, validates every record
+    pipeline/sft_dataset.py         corpus -> train.jsonl / val.jsonl, validates every record
     pipeline/vertex_sft.py          submits the tuning job, polls it, prints the endpoint
     pipeline/taxonomy.json          24 domains, subtopics, weights
     pipeline/build_seeds.py         seed bank = prompts + deterministic composition
@@ -48,7 +49,7 @@ sides of the split.
 ## Commands (no GPU needed)
 
     python3 pipeline/rebuild_olly_corpus.py --dry-run    # per-domain counts, writes nothing
-    python3 pipeline/gemini_sft_data.py                  # writes data/vertex/
+    python3 pipeline/sft_dataset.py                      # writes data/vertex/
     ./tools/run_vertex_sft.sh dry-run                    # export + config, submits nothing
     ./tools/run_vertex_sft.sh                            # export, upload, submit, poll
 
