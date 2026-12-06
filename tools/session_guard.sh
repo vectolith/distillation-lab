@@ -10,7 +10,7 @@
 set -o pipefail
 
 STATE=/home/sprite/.olly/session
-PATTERNS='watch_kernel|watch2\.sh|watch4\.sh|watchk\.sh|watch_kaggle|run_kaggle|kaggle kernels (push|output)|train\.py|finetune|sft\.py|accelerate launch|torchrun|jupyter|ipykernel|colab'
+PATTERNS='vertex_sft\.py|gemini_sft_data\.py|run_vertex_sft\.sh|run_eval\.py'
 
 running() {
   pgrep -af "$PATTERNS" 2>/dev/null | grep -v 'session_guard' | grep -v 'grep'

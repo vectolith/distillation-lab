@@ -1,11 +1,4 @@
-requests==2.32.5
-# Candidate training stack; full dependency resolution and Colab T4 compatibility are unverified.
-# beta 2.0.0's original versions were never recorded in the repo, so these do not claim to match it.
-# trl is not used. fp16 only (T4 has no bf16).
-torch==2.15.0
-transformers==5.25.0
-peft==0.22.0
-accelerate==1.16.0
-datasets==5.2.0
-bitsandbytes==0.50.2
-# vllm (generation only) is installed separately by the generation notebook
+# Google Cloud SDKs only - data export, upload and supervised tuning.
+google-genai>=1.66,<3
+google-cloud-storage>=2.16
+google-auth>=2.30

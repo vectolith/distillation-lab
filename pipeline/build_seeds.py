@@ -177,7 +177,7 @@ def compose(domain: dict, rng: random.Random, want: int, taken: set[str]) -> lis
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--taxonomy", default=str(HERE / "taxonomy.json"))
-    ap.add_argument("--archive", default=str(HERE / ".." / "runs" / "run42-colab" / "run42-graded-corpus.jsonl"))
+    ap.add_argument("--archive", default=None, help="optional jsonl of prompts to seed from")
     ap.add_argument("--out", default=str(HERE / "seeds.jsonl"))
     ap.add_argument("--total", type=int, default=0, help="0 = taxonomy target_total")
     ap.add_argument("--seed", type=int, default=0)
@@ -197,7 +197,7 @@ def main() -> int:
     for k in order[: abs(drift)]:
         targets[k] += 1 if drift > 0 else -1
 
-    archive = load_archive(Path(args.archive))
+    archive = load_archive(Path(args.archive)) if args.archive else {}
     rows = []
     taken_global: set[str] = set()
     for domain in taxonomy["domains"]:
