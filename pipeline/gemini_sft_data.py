@@ -60,9 +60,10 @@ def to_example(record: dict, where: str) -> dict:
         raise SystemExit(f"{where}: empty response")
     if record.get("teacher") not in (None, "olly"):
         raise SystemExit(f"{where}: teacher {record['teacher']!r} is not olly")
-    return {"messages": [
-        {"role": "user", "content": prompt.strip()},
-        {"role": "model", "content": response.strip()},
+    # Vertex supervised tuning reads contents/parts, not messages/content.
+    return {"contents": [
+        {"role": "user", "parts": [{"text": prompt.strip()}]},
+        {"role": "model", "parts": [{"text": response.strip()}]},
     ]}
 
 

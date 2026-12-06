@@ -100,8 +100,8 @@
   },
   "train_examples": 1172,
   "train_path": "data/vertex/train.jsonl",
-  "train_sha256": "71820a3c24bff17ce2a1292a8b788eda050581ea20d0a986b138d138f326ce17",
+  "train_sha256": "e2cbe06a937c1f24cffa47ddba8a6cdfc7d7abb1a2ccd358bfb34c3a88f8cd8d",
   "val_examples": 130,
   "val_path": "data/vertex/val.jsonl",
-  "val_sha256": "74954efae4b8a04d76c973779510e575559fca52fc9c175b49331083669aaa2e"
+  "val_sha256": "d86220abd7cc00a25c42ffe4c0fb7cd942b138bf4c2ef3ae2298557bfc9a7b60"
 }
