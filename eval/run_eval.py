@@ -115,7 +115,7 @@ def grade_rows(rows: list[dict], grades_path: Path, rubrics: dict[str, dict]) ->
     passed = sum(case["passed"] for case in case_results)
     total = sum(case["total"] for case in case_results)
     summary = {
-        "method": "human rubric grading; criterion-level pass/fail",
+        "method": "human rubric grading; criterion-level pass/fail",\n        "graders": sorted(graders),
         "graded_items": len(case_results),
         "total_items": len(rubrics),
         "graded_criteria": total,
@@ -128,7 +128,7 @@ def grade_rows(rows: list[dict], grades_path: Path, rubrics: dict[str, dict]) ->
 
 
 def write_report(rows: list[dict], output: Path, threshold: float, fixture: bool = False,
-                 grades_path: Path | None = None) -> None:
+                 grades_path: Path | None = None, rubrics_path: Path = ITEMS_FILE) -> None:
     if not rows:
         raise SystemExit("Cannot report an empty response set")
     groups = defaultdict(list)
@@ -156,7 +156,7 @@ def write_report(rows: list[dict], output: Path, threshold: float, fixture: bool
               "overall": summary(rows)}
     criterion_rows = []
     if grades_path:
-        quality, criterion_rows = grade_rows(rows, grades_path, load_rubrics())
+        quality, criterion_rows = grade_rows(rows, grades_path, load_rubrics(rubrics_path))
         report["quality_grades"] = quality
 
     label = "Fixture report. " if fixture else ""
@@ -224,7 +224,7 @@ def main() -> int:
     ap.add_argument("--location", default="us")
     ap.add_argument("--limit", type=int)
     ap.add_argument("--fixture", action="store_true", help="label an offline report as a fixture")
-    ap.add_argument("--grades", type=Path, help="human rubric grades JSONL, one case per line")
+    ap.add_argument("--grades", type=Path, help="human rubric grades JSONL, one case per line")\n    ap.add_argument("--rubrics", type=Path, default=ITEMS_FILE, help="rubric JSON (default: eval/items_30.json)")
     ap.add_argument("--threshold", type=float, default=0.8)
     args = ap.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", args.run_tag):
@@ -241,7 +241,7 @@ def main() -> int:
         if args.items or args.endpoint:
             ap.error("--responses cannot be combined with --items or --endpoint")
         write_report(read_jsonl(args.responses), output, args.threshold, fixture=args.fixture,
-                     grades_path=args.grades)
+                     grades_path=args.grades, rubrics_path=args.rubrics)
         return 0
     if args.fixture:
         ap.error("--fixture requires --responses")
