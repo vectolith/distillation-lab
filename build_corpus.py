@@ -26,6 +26,9 @@ import urllib.error
 import urllib.request
 
 REPO = "vectolith/distillation-lab"
+HF_CORPUS_REPO = "vectolith/ash-prime-v9"
+HF_CORPUS_PREFIX = "corpus"
+HF_HELPER_PREFIX = "code"
 TRAIN_TARGET = 1172
 VAL_TARGET = 130
 SPLIT_SEED = 42
@@ -214,9 +217,9 @@ def _looks_like_corpus_root(path: str) -> bool:
 def _setup_block(detail: str = "") -> str:
     """One message that names everything the run still needs, so a session shows it all at once."""
     rows = [
-        ("GITHUB_TOKEN", bool(_github_token()), "read-only token, Contents: Read-only on the private repo"),
+        ("HF_TOKEN", bool(resolve_hf_token()), "read token for the corpus, write token for the adapters"),
         ("MODEL_ID", bool(resolve_model_id()), "the private checkpoint id, as a Kaggle secret"),
-        ("HF_TOKEN", bool(resolve_hf_token()), "write token for the adapter repo"),
+        ("GITHUB_TOKEN", bool(_github_token()), "optional, only to read the corpus from the repo instead"),
     ]
     lines = ([detail, ""] if detail else []) + ["=== ASH PRIME v9 setup check ==="]
     for name, present, why in rows:
@@ -262,6 +265,68 @@ def _fetch_repo(dest: str) -> str:
     return os.path.join(dest, entries[0])
 
 
+def _fetch_hf_corpus(dest: str) -> str:
+    """Pull the corpus from the private hub repo, the route that needs no extra token."""
+    token = resolve_hf_token()
+    if not token:
+        raise SystemExit(
+            _setup_block("no local corpus and no HF_TOKEN, so the corpus cannot be fetched")
+        )
+    headers = {"Authorization": f"Bearer {token}"}
+    listing = (
+        f"https://huggingface.co/api/models/{HF_CORPUS_REPO}/tree/main/{HF_CORPUS_PREFIX}?recursive=true"
+    )
+    try:
+        with urllib.request.urlopen(urllib.request.Request(listing, headers=headers), timeout=120) as response:
+            entries = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise SystemExit(
+            _setup_block(f"cannot list the corpus on the hub (HTTP {exc.code})")
+        ) from None
+    except urllib.error.URLError as exc:
+        raise SystemExit(_setup_block(f"cannot reach the hub: {exc.reason}")) from None
+
+    names = [
+        entry["path"]
+        for entry in entries
+        if entry.get("type") == "file" and str(entry.get("path", "")).endswith(".jsonl")
+    ]
+    if not names:
+        raise SystemExit(_setup_block("the hub repo has no corpus shards"))
+
+    corpus_dir = os.path.join(dest, "data", "corpus")
+    holdout_dir = os.path.join(dest, "data", "holdout")
+    os.makedirs(corpus_dir, exist_ok=True)
+    os.makedirs(holdout_dir, exist_ok=True)
+
+    for path in names:
+        url = f"https://huggingface.co/{HF_CORPUS_REPO}/resolve/main/{path}"
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=180) as response:
+                payload = response.read()
+        except urllib.error.HTTPError as exc:
+            raise SystemExit(_setup_block(f"cannot download {path} (HTTP {exc.code})")) from None
+        base = os.path.basename(path)
+        target = (
+            os.path.join(holdout_dir, "holdout.jsonl")
+            if base == "holdout.jsonl"
+            else os.path.join(corpus_dir, base)
+        )
+        with open(target, "wb") as handle:
+            handle.write(payload)
+    print(f"fetched {len(names)} corpus files from the hub")
+
+    helper = f"https://huggingface.co/{HF_CORPUS_REPO}/resolve/main/{HF_HELPER_PREFIX}/push_adapters.py"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(helper, headers=headers), timeout=120) as response:
+            payload = response.read()
+        with open(os.path.join(dest, "push_adapters.py"), "wb") as handle:
+            handle.write(payload)
+    except urllib.error.HTTPError:
+        print("WARNING push_adapters.py not found on the hub, per-epoch pushes will be skipped")
+    return dest
+
+
 def locate_source(explicit: str | None) -> str:
     candidates = []
     if explicit:
@@ -272,8 +337,12 @@ def locate_source(explicit: str | None) -> str:
         if candidate and _looks_like_corpus_root(candidate):
             return os.path.abspath(candidate)
 
-    print("corpus not found locally, fetching the repo archive")
-    return _fetch_repo(tempfile.mkdtemp(prefix="ash-v9-src-"))
+    if _github_token():
+        print("corpus not found locally, fetching the repo archive")
+        return _fetch_repo(tempfile.mkdtemp(prefix="ash-v9-src-"))
+
+    print("corpus not found locally, fetching it from the hub")
+    return _fetch_hf_corpus(tempfile.mkdtemp(prefix="ash-v9-src-"))
 
 
 def load_records(root: str) -> list[dict]:
@@ -501,7 +570,7 @@ def main() -> int:
     for helper in ("push_adapters.py",):
         if not os.path.isfile(helper) and os.path.isfile(os.path.join(root, helper)):
             shutil.copy(os.path.join(root, helper), helper)
-            print(f"materialized {helper} from the repo archive")
+            print(f"materialized {helper} from the source")
 
     records = load_records(root)
     print(f"loaded {len(records)} source records")

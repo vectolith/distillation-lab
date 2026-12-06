@@ -97,11 +97,12 @@ most the epoch in flight.
 4. Cell 4 builds the corpus and launches the two-GPU run. One session at a time:
    the human starts it, the kernel is created stopped.
 
-The session needs three Kaggle secrets: `HF_TOKEN` for the hub, `MODEL_ID` for the
-checkpoint, and a read-only `GITHUB_TOKEN` so cell 2 can pull the corpus from this
-repo. The checkpoint id is never in this repo: it lives in `work/.private/model.env`
-on the machine that runs the job (or in `MODEL_ID`) and is never printed, logged or
-committed.
+The session needs two Kaggle secrets: `HF_TOKEN`, which reads the corpus from the hub
+and writes the adapters back, and `MODEL_ID`, the checkpoint id. A read-only
+`GITHUB_TOKEN` is optional: with it, cell 2 takes the corpus straight from this repo
+instead of the hub. The checkpoint id is never in this repo: it lives in
+`work/.private/model.env` on the machine that runs the job (or in `MODEL_ID`) and is
+never printed, logged or committed.
 
 ### Expected output
 
