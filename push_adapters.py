@@ -95,8 +95,6 @@ def sanitize_adapter_config(path: str, model_id: str) -> None:
             continue
         cleaned[key] = value
 
-    if model_id:
-        cleaned["base_model_name_or_path"] = model_id
 
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(cleaned, fh, indent=2, sort_keys=True)
@@ -125,7 +123,7 @@ def stage_epoch(adapter_dir: str, epoch: int, metrics: dict, run_config: dict) -
             shutil.copy(source, os.path.join(staged, name))
             copied.append(name)
 
-    sanitize_adapter_config(os.path.join(staged, "adapter_config.json"), resolve_model_id())
+    sanitize_adapter_config(os.path.join(staged, "adapter_config.json"), "")
 
     with open(os.path.join(staged, "config.json"), "w", encoding="utf-8") as fh:
         json.dump(

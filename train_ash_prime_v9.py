@@ -11,7 +11,6 @@ or a secret). It is never written down and never printed.
 
 from __future__ import annotations
 
-import gc
 import inspect
 import json
 import os
@@ -31,7 +30,6 @@ from transformers import (
 )
 
 MAX_SEQ_LENGTH = 1024
-FALLBACK_SEQ_LENGTH = 768
 PER_DEVICE_BATCH = 1
 GRAD_ACCUM = 8
 EPOCHS = 3
@@ -57,11 +55,10 @@ TARGET_MODULES = [
     "down_proj",
 ]
 
-OUTPUT_DIR = "outputs/ash-prime-v9"
-TRAIN_FILE = os.path.join("data", "train.jsonl")
-VAL_FILE = os.path.join("data", "val.jsonl")
+OUTPUT_DIR = "work/adapters"
+TRAIN_FILE = os.path.join("work", "corpus", "train.jsonl")
+VAL_FILE = os.path.join("work", "corpus", "val.jsonl")
 PACKING = False  # one record per sequence, no packing
-OOM_FLAG = os.path.join(OUTPUT_DIR, ".oom")
 
 
 # --------------------------------------------------------------------------- #
@@ -72,7 +69,7 @@ def resolve_model_id() -> str:
     if value:
         return value
 
-    env_file = os.path.join("work", ".private", "model.env")
+    env_file = os.path.expanduser("~/work/.private/model.env")
     if os.path.isfile(env_file):
         with open(env_file, "r", encoding="utf-8") as fh:
             for line in fh:
@@ -261,7 +258,7 @@ class EpochArtifacts(TrainerCallback):
         if not state.is_world_process_zero:
             return
 
-        path = os.path.join(OUTPUT_DIR, f"epoch-{epoch}")
+        path = os.path.join(OUTPUT_DIR, f"epoch{epoch}")
         model = kwargs.get("model")
         if model is not None:
             model.save_pretrained(path)
@@ -412,24 +409,33 @@ def run(seq_len: int, tokenizer, model_id: str):
 
 
 def is_oom(exc: BaseException) -> bool:
-    """OOM reaches us either as a dedicated error or as a RuntimeError with a message."""
     if isinstance(exc, torch.cuda.OutOfMemoryError):
         return True
-    text = str(exc).lower()
-    return "out of memory" in text or "cuda error: out of memory" in text
+    return "out of memory" in str(exc).lower()
 
 
-def signal_oom(seq_len: int) -> None:
-    try:
-        os.makedirs(OUTPUT_DIR, exist_ok=True)
-        with open(OOM_FLAG, "w", encoding="utf-8") as fh:
-            fh.write(f"rank={ddp_rank()} seq_len={seq_len}\n")
-    except Exception:
-        pass
-
-
-def oom_seen() -> bool:
-    return os.path.exists(OOM_FLAG)
+def report_oom_and_raise(exc: BaseException, seq_len: int) -> None:
+    details = []
+    for device_index in range(torch.cuda.device_count()):
+        try:
+            free, total = torch.cuda.mem_get_info(device_index)
+            allocated = torch.cuda.memory_allocated(device_index)
+            reserved = torch.cuda.memory_reserved(device_index)
+            peak = torch.cuda.max_memory_allocated(device_index)
+            details.append(
+                f"GPU {device_index}: free={free / 1e9:.2f} GB, total={total / 1e9:.2f} GB, "
+                f"allocated={allocated / 1e9:.2f} GB, reserved={reserved / 1e9:.2f} GB, "
+                f"peak_allocated={peak / 1e9:.2f} GB"
+            )
+        except Exception as diagnostic_error:
+            details.append(f"GPU {device_index}: VRAM query failed: {diagnostic_error}")
+    message = (
+        f"CUDA OOM at required sequence length {seq_len}; no fallback is permitted. "
+        + " | ".join(details)
+        + f" | original error: {type(exc).__name__}: {exc}"
+    )
+    print(message, flush=True)
+    raise RuntimeError(message) from exc
 
 
 def main() -> int:
@@ -439,9 +445,6 @@ def main() -> int:
     torch.cuda.set_device(rank)
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
-
-    if is_main() and os.path.exists(OOM_FLAG):
-        os.remove(OOM_FLAG)
 
     model_id = resolve_model_id()
     tokenizer = AutoTokenizer.from_pretrained(model_id, token=resolve_hf_token() or None)
@@ -485,33 +488,7 @@ def main() -> int:
     except (torch.cuda.OutOfMemoryError, RuntimeError) as exc:
         if not is_oom(exc):
             raise
-        print(f"CUDA OOM at seq len {seq_len}: {exc}", flush=True)
-        signal_oom(seq_len)
-        try:
-            import torch.distributed as dist
-
-            if dist.is_initialized():
-                dist.barrier()
-        except Exception:
-            pass
-        if trainer is not None:
-            del trainer
-        trainer = None
-        gc.collect()
-        torch.cuda.empty_cache()
-
-        seq_len = FALLBACK_SEQ_LENGTH
-        if oom_seen():
-            say(f"retrying once with max_seq_length {seq_len}")
-        trainer, artifacts, trainable, total = run(seq_len, tokenizer, model_id)
-        try:
-            trainer.train()
-        except (torch.cuda.OutOfMemoryError, RuntimeError) as exc:
-            if not is_oom(exc):
-                raise
-            print(f"CUDA OOM again at seq len {seq_len}, stopping.", flush=True)
-            print(f"{type(exc).__name__}: {exc}", flush=True)
-            return 1
+        report_oom_and_raise(exc, seq_len)
 
     if trainer is None or artifacts is None:
         return 1
@@ -520,7 +497,7 @@ def main() -> int:
     if artifacts.failed and is_main():
         say(f"retrying {len(artifacts.failed)} failed push(es)")
         for epoch in list(artifacts.failed):
-            path = os.path.join(OUTPUT_DIR, f"epoch-{epoch}")
+            path = os.path.join(OUTPUT_DIR, f"epoch{epoch}")
             if push_epoch(epoch, path, {}):
                 artifacts.failed.remove(epoch)
 

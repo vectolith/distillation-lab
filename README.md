@@ -78,7 +78,7 @@ most the epoch in flight.
 | Quantization | 4-bit NF4, double quant, fp16 compute (no bf16 on this hardware) |
 | LoRA r / alpha / dropout | 32 / 64 / 0.05, bias `none`, task `CAUSAL_LM` |
 | Target modules | q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj |
-| Max sequence length | 1024 (768 once, only if the first attempt hits CUDA OOM) |
+| Max sequence length | 1024 (OOM fails loudly with per-GPU VRAM diagnostics; no fallback) |
 | Per-device batch / grad accum | 1 / 8 |
 | Effective batch | 16 across two cards |
 | Epochs | 3, no wall-clock budget and no time-based early stop |
@@ -86,16 +86,15 @@ most the epoch in flight.
 | Optimizer | paged_adamw_8bit, weight decay 0.0, grad norm 1.0 |
 | GPUs | 2 x T4, DDP via `torchrun --nproc_per_node=2` |
 | Precision / packing | fp16, tf32 off, packing off, long samples truncated to 1024 |
-| Data | `data/train.jsonl` (1172) + `data/val.jsonl` (130), 24 domains, 90/10, seed 42 |
+| Data | `work/corpus/train.jsonl` (1172) + `work/corpus/val.jsonl` (130), 24 domains, 90/10, seed 42 |
 
 ### How to run
 
 1. Open the private notebook `vectolith/ash-prime-v9` on Kaggle (GPU T4 x2, internet on).
 2. Run cell 1, then **restart the session** before cell 2. The install is not live
    in the running process.
-3. Cell 2 writes `build_corpus.py` and cell 3 writes `train_ash_prime_v9.py`.
-4. Cell 4 builds the corpus and launches the two-GPU run. One session at a time:
-   the human starts it, the kernel is created stopped.
+3. Cell 2 clones branch `v9` and builds the deterministic corpus under `work/corpus/`.
+4. Cell 3 launches `scripts/train_sft.py` with two-GPU DDP. Cell 4 verifies and archives all three epoch adapters.
 
 The session needs two Kaggle secrets: `HF_TOKEN`, which reads the corpus from the hub
 and writes the adapters back, and `MODEL_ID`, the checkpoint id. A read-only
@@ -109,6 +108,11 @@ never printed, logged or committed.
 About 222 optimizer steps for the three epochs (74 per epoch), with a seconds-per-
 iteration figure and an ETA printed from step 20 onward. Train loss starts around
 1.6 to 2.4 and ends around 0.5 to 1.0 on this corpus; eval loss is logged at each
-epoch boundary. Adapters land in `outputs/ash-prime-v9/epoch-N` locally and in
+epoch boundary. Adapters land in `work/adapters/epochN` locally and in
 `vectolith/ash-prime-v9` at `epoch-1/`, `epoch-2/`, `epoch-3/` on the hub, each
 folder holding the adapter, the tokenizer and the run config for that epoch.
+
+
+### v9 notebook workflow
+
+The notebook is private at `vectolith/ash-prime-v9`, configured for two T4 GPUs and internet access. Cell 2 validates the required secrets before cloning, stores the checkpoint pointer only in the ignored private file, and builds the corpus. Cell 3 launches the two-GPU trainer. Cell 4 verifies all three epoch adapters and creates a non-empty downloadable archive.

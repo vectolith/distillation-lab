@@ -9,6 +9,7 @@ data/vertex/job.json
 # v9 training run: private checkpoint pointer, weights, run output
 .private/
 *.env
+work/
 work/.private/
 outputs/
 wandb/
