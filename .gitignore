@@ -5,3 +5,14 @@ out/
 *.zip
 .env
 data/vertex/job.json
+
+# v9 training run: private checkpoint pointer, weights, run output
+.private/
+*.env
+work/.private/
+outputs/
+wandb/
+*.safetensors
+*.bin
+data/train.jsonl
+data/val.jsonl
