@@ -411,6 +411,14 @@ def run(seq_len: int, tokenizer, model_id: str):
     return trainer, artifacts, trainable, total
 
 
+def is_oom(exc: BaseException) -> bool:
+    """OOM reaches us either as a dedicated error or as a RuntimeError with a message."""
+    if isinstance(exc, torch.cuda.OutOfMemoryError):
+        return True
+    text = str(exc).lower()
+    return "out of memory" in text or "cuda error: out of memory" in text
+
+
 def signal_oom(seq_len: int) -> None:
     try:
         os.makedirs(OUTPUT_DIR, exist_ok=True)
@@ -474,7 +482,9 @@ def main() -> int:
     try:
         trainer, artifacts, trainable, total = run(seq_len, tokenizer, model_id)
         trainer.train()
-    except torch.cuda.OutOfMemoryError as exc:
+    except (torch.cuda.OutOfMemoryError, RuntimeError) as exc:
+        if not is_oom(exc):
+            raise
         print(f"CUDA OOM at seq len {seq_len}: {exc}", flush=True)
         signal_oom(seq_len)
         try:
@@ -496,7 +506,9 @@ def main() -> int:
         trainer, artifacts, trainable, total = run(seq_len, tokenizer, model_id)
         try:
             trainer.train()
-        except torch.cuda.OutOfMemoryError as exc:
+        except (torch.cuda.OutOfMemoryError, RuntimeError) as exc:
+            if not is_oom(exc):
+                raise
             print(f"CUDA OOM again at seq len {seq_len}, stopping.", flush=True)
             print(f"{type(exc).__name__}: {exc}", flush=True)
             return 1
