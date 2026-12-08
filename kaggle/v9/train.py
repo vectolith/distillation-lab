@@ -29,30 +29,36 @@ import torch
 # version it also ships: 4-bit loading dies with "requires bitsandbytes>=0.46.1".
 # Fix the environment in the launching process only, so both DDP workers inherit
 # the corrected install and nothing re-installs per rank.
-if os.environ.get("V9_BOOTSTRAP") != "1":
-    os.environ["V9_BOOTSTRAP"] = "1"
+from importlib.metadata import version as _dist_version
+
+
+def bnb_status() -> tuple[bool, str]:
     try:
-        import bitsandbytes as _bnb
-        _ver = tuple(int(x) for x in _bnb.__version__.split(".")[:3] if x.isdigit())
-    except Exception:  # noqa: BLE001
-        _ver = (0, 0, 0)
-    if _ver < (0, 46, 1):
-        print(f"[bootstrap] bitsandbytes {_ver} too old - installing 0.46.1", flush=True)
-        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "bitsandbytes"], check=False)
-        subprocess.run([sys.executable, "-m", "pip", "install", "-q",
-                        "bitsandbytes>=0.46.1"], check=True)
-        try:
-            import bitsandbytes as _bnb2
-            print(f"[bootstrap] bitsandbytes now {_bnb2.__version__}", flush=True)
-        except Exception as exc:  # noqa: BLE001
-            raise SystemExit(f"bitsandbytes still not importable: {exc}")
-    # peft refuses the torchao the image pins; removing it restores the plain path.
-    try:
-        import torchao  # noqa: F401
-        print("[bootstrap] removing incompatible torchao", flush=True)
-        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)
-    except Exception:  # noqa: BLE001
-        pass
+        v = _dist_version("bitsandbytes")
+    except Exception as exc:  # noqa: BLE001
+        return False, f"missing ({exc.__class__.__name__})"
+    parts = [int(x) for x in v.split(".")[:3] if x.isdigit()]
+    return tuple(parts) >= (0, 46, 1), v
+
+
+# Checked in every process (the torchrun workers inherit the env but not the
+# certainty), so an old image copy can never slip through to from_pretrained.
+_ok, _v = bnb_status()
+if not _ok:
+    print(f"[bootstrap] bitsandbytes {_v} unusable - installing >=0.46.1", flush=True)
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--no-cache-dir",
+                    "--upgrade", "bitsandbytes>=0.46.1"], check=True)
+    _ok, _v = bnb_status()
+    if not _ok:
+        raise SystemExit(f"[bootstrap] bitsandbytes still unusable: {_v}")
+print(f"[bootstrap] bitsandbytes ok: {_v}", flush=True)
+
+# peft refuses the torchao the image pins; removing it restores the plain path.
+import importlib.util as _ilu
+
+if _ilu.find_spec("torchao") is not None:
+    print("[bootstrap] removing incompatible torchao", flush=True)
+    subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)
 
 WORK = Path("/kaggle/working")
 ADAPTER = WORK / "adapters" / "ash-prime"
