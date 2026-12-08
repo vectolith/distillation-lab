@@ -24,6 +24,36 @@ from pathlib import Path
 
 import torch
 
+# ---------------------------------------------------------------- bootstrap
+# The Kaggle image ships a bitsandbytes that is too old for the transformers
+# version it also ships: 4-bit loading dies with "requires bitsandbytes>=0.46.1".
+# Fix the environment in the launching process only, so both DDP workers inherit
+# the corrected install and nothing re-installs per rank.
+if os.environ.get("V9_BOOTSTRAP") != "1":
+    os.environ["V9_BOOTSTRAP"] = "1"
+    try:
+        import bitsandbytes as _bnb
+        _ver = tuple(int(x) for x in _bnb.__version__.split(".")[:3] if x.isdigit())
+    except Exception:  # noqa: BLE001
+        _ver = (0, 0, 0)
+    if _ver < (0, 46, 1):
+        print(f"[bootstrap] bitsandbytes {_ver} too old - installing 0.46.1", flush=True)
+        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "bitsandbytes"], check=False)
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q",
+                        "bitsandbytes>=0.46.1"], check=True)
+        try:
+            import bitsandbytes as _bnb2
+            print(f"[bootstrap] bitsandbytes now {_bnb2.__version__}", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            raise SystemExit(f"bitsandbytes still not importable: {exc}")
+    # peft refuses the torchao the image pins; removing it restores the plain path.
+    try:
+        import torchao  # noqa: F401
+        print("[bootstrap] removing incompatible torchao", flush=True)
+        subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)
+    except Exception:  # noqa: BLE001
+        pass
+
 WORK = Path("/kaggle/working")
 ADAPTER = WORK / "adapters" / "ash-prime"
 LOGS = WORK / "logs"
@@ -45,11 +75,15 @@ def log(msg: str) -> None:
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def find_dir(slug: str) -> Path:
-    for p in INPUT.iterdir():
-        if p.is_dir() and p.name.endswith(slug):
-            return p
-    raise SystemExit(f"attached dataset {slug} not found under /kaggle/input")
+def find_file(name: str) -> Path:
+    """Locate an attached file without depending on the mount folder name."""
+    if not INPUT.is_dir():
+        raise SystemExit("/kaggle/input missing")
+    hits = sorted(p for p in INPUT.rglob(name) if p.is_file())
+    if not hits:
+        listing = [str(p) for p in INPUT.rglob("*")][:40]
+        raise SystemExit(f"{name} not found under /kaggle/input; saw: {listing}")
+    return hits[0]
 
 
 # ---------------------------------------------------------------- distributed
@@ -77,15 +111,17 @@ from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 from datasets import load_dataset
 
 # ---------------------------------------------------------------- model id
-cfg_dir = find_dir("ash-prime-v9-config")
+cfg_file = find_file("model.env")
+cfg_dir = cfg_file.parent
 model_id = None
-for line in (cfg_dir / "model.env").read_text().splitlines():
+for line in cfg_file.read_text().splitlines():
     if line.startswith("MODEL_ID="):
         model_id = line.split("=", 1)[1].strip().strip('"')
 if not model_id:
     raise SystemExit("MODEL_ID missing from the attached config dataset")
 
-data_dir = find_dir("ash-prime-v9-data")
+data_dir = find_file("train.jsonl").parent
+log(f"config: {cfg_file} | data: {data_dir}")
 
 # ---------------------------------------------------------------- vram report
 def vram(tag: str) -> None:
