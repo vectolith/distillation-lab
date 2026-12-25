@@ -8,9 +8,12 @@ Reads every record currently in:
 and rewrites one corpus where every record has:
   teacher = "vectolith"
   source  = "handwritten"
-Then splits 90/10 stratified by domain (seed 11) into data/corpus/corpus-NNN.jsonl
-(60 per shard) and data/holdout/holdout.jsonl, removes the pally folder, and
-rewrites data/corpus/manifest.json.
+All records go into the train shards data/corpus/corpus-NNN.jsonl (60 per shard);
+the holdout file is removed; the pally folder is removed and
+data/corpus/manifest.json is rewritten.
+
+Run from the repo root:
+  python3 pipeline/relabel_corpus.py
 """
 from __future__ import annotations
 
@@ -28,7 +31,6 @@ MANIFEST = CORPUS_DIR / "manifest.json"
 KEEP_TEACHER = "vectolith"
 NEW_SOURCE = "handwritten"
 SHARD_SIZE = 60
-HOLDOUT_FRACTION = 0.10
 SPLIT_SEED = 11
 
 
@@ -77,58 +79,11 @@ def load_all() -> list[dict]:
     return rows
 
 
-def stratified_split(records: list[dict], fraction: float, seed: int) -> tuple[list[dict], list[dict]]:
-    by_domain: dict[str, list[dict]] = defaultdict(list)
-    for rec in records:
-        by_domain[rec["domain"]].append(rec)
-    for d in by_domain:
-        by_domain[d].sort(key=lambda r: r["seed_id"])
-
-    domains = sorted(by_domain)
-    total = len(records)
-    target = round(total * fraction)
-    exact = {d: len(by_domain[d]) * fraction for d in domains}
-    quota = {d: int(exact[d]) for d in domains}
-    for d in domains:
-        if len(by_domain[d]) >= 10 and quota[d] == 0:
-            quota[d] = 1
-    remainder = target - sum(quota.values())
-    order = sorted(domains, key=lambda d: (-(exact[d] - int(exact[d])), d))
-    i = 0
-    while remainder > 0 and order:
-        d = order[i % len(order)]
-        if quota[d] < len(by_domain[d]) - 1:
-            quota[d] += 1
-            remainder -= 1
-        i += 1
-        if i > 10 * len(order):
-            break
-    while remainder < 0:
-        for d in sorted(domains, key=lambda d: (-quota[d], d)):
-            if quota[d] > 1:
-                quota[d] -= 1
-                remainder += 1
-                break
-        else:
-            break
-
-    train: list[dict] = []
-    holdout: list[dict] = []
-    for d in domains:
-        rows = list(by_domain[d])
-        random.Random("%d:%s" % (seed, d)).shuffle(rows)
-        n = quota[d]
-        holdout.extend(rows[:n])
-        train.extend(rows[n:])
-    random.Random(seed).shuffle(train)
-    random.Random(seed).shuffle(holdout)
-    return train, holdout
-
-
 def main() -> int:
     records = load_all()
     print(f"loaded {len(records)} records")
-    train, holdout = stratified_split(records, HOLDOUT_FRACTION, SPLIT_SEED)
+    train = list(records)
+    random.Random(SPLIT_SEED).shuffle(train)
 
     for stale in CORPUS_DIR.glob("corpus-*.jsonl"):
         stale.unlink()
@@ -140,10 +95,8 @@ def main() -> int:
             for rec in chunk:
                 fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
         paths.append(path)
-    HOLDOUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with HOLDOUT_FILE.open("w", encoding="utf-8") as fh:
-        for rec in holdout:
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    if HOLDOUT_FILE.exists():
+        HOLDOUT_FILE.unlink()
 
     if PALLY_DIR.exists():
         for p in sorted(PALLY_DIR.iterdir(), reverse=True):
@@ -151,33 +104,27 @@ def main() -> int:
         PALLY_DIR.rmdir()
 
     per_domain = Counter(r["domain"] for r in train)
-    hold_domain = Counter(r["domain"] for r in holdout)
     manifest = {
         "schema": "vectolith/distillation-lab-corpus/3.0",
         "teacher": KEEP_TEACHER,
         "release": "4.0.0",
-        "total_records": len(train) + len(holdout),
+        "total_records": len(train),
         "train_records": len(train),
-        "holdout_records": len(holdout),
-        "holdout_fraction": round(len(holdout) / (len(train) + len(holdout)), 4),
-        "holdout_rule": "90/10 stratified by domain, seeded per-domain shuffle",
-        "split_seed": SPLIT_SEED,
+        "holdout_records": 0,
+        "holdout_rule": "none; every record is in train",
+        "shuffle_seed": SPLIT_SEED,
         "domains": len(per_domain),
         "shards": len(paths),
         "shard_size": SHARD_SIZE,
-        "per_domain": {d: {"train": per_domain[d], "holdout": hold_domain[d]}
-                       for d in sorted(per_domain)},
+        "per_domain": {d: {"train": per_domain[d]} for d in sorted(per_domain)},
         "files": {
             "train_shards": [{"path": str(p.relative_to(REPO)),
                               "records": sum(1 for _ in p.open(encoding="utf-8")),
                               "sha256": sha256_file(p)} for p in paths],
-            "holdout": {"path": str(HOLDOUT_FILE.relative_to(REPO)),
-                        "records": len(holdout),
-                        "sha256": sha256_file(HOLDOUT_FILE)},
         },
     }
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    print(f"wrote {len(paths)} shards ({len(train)} train) + {len(holdout)} holdout; manifest updated")
+    print(f"wrote {len(paths)} shards ({len(train)} train), no holdout; manifest updated")
     print(json.dumps(dict(sorted(per_domain.items())), indent=1))
     return 0
 
