@@ -37,4 +37,11 @@ jobs:
                       token=token,
                       delete_patterns=["*"],
                   )
+              else:
+                  api.delete_files(
+                      repo_id="vectolith/distillation-lab",
+                      repo_type="dataset",
+                      delete_patterns=[sub + "/**", sub + "/*"],
+                      token=token,
+                  )
           PY
