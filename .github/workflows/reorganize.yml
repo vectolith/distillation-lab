@@ -1,0 +1,50 @@
+name: Reorganize into model folders
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Move corpus and eval under ash-prime/
+        run: |
+          mkdir -p ash-prime
+          git mv data/corpus ash-prime/corpus
+          git mv eval ash-prime/eval
+          rmdir data 2>/dev/null || true
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("ash-prime/corpus/manifest.json")
+          m = json.loads(p.read_text())
+          m.pop("release", None)
+          m["model"] = "ash-prime"
+          m["schema"] = "vectolith/distillation-lab/ash-prime-corpus"
+          for sh in m.get("files", {}).get("train_shards", []):
+              sh["path"] = sh["path"].replace("data/corpus/", "ash-prime/corpus/")
+          p.write_text(json.dumps(m, indent=2) + "\n")
+          for f in ["pipeline/rebuild_corpus.py", "pipeline/sft_dataset.py", "docs/RUNBOOK.md", "README.md"]:
+              q = pathlib.Path(f)
+              s = q.read_text()
+              s = s.replace('"data" / "corpus"', '"ash-prime" / "corpus"')
+              s = s.replace('"data" / "holdout"', '"ash-prime" / "holdout"')
+              s = s.replace('"data" / "vertex"', '"ash-prime" / "vertex"')
+              s = s.replace("data/corpus", "ash-prime/corpus")
+              s = s.replace("data/holdout", "ash-prime/holdout")
+              s = s.replace("data/vertex", "ash-prime/vertex")
+              s = s.replace("eval/items", "ash-prime/eval/items")
+              s = s.replace("eval/run_eval.py", "ash-prime/eval/run_eval.py")
+              s = s.replace("eval/README", "ash-prime/eval/README")
+              q.write_text(s)
+          PY
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "layout: ash-prime/ holds the corpus and eval; no version field"
+          git push
