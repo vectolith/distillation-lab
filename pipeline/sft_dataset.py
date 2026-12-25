@@ -1,8 +1,9 @@
-"""Corpus -> ASH PRIME supervised fine-tuning files.
+"""Corpus -> supervised fine-tuning files.
 
-Reads data/corpus/*.jsonl (train) and data/holdout/holdout.jsonl (val), writes
-data/vertex/train.jsonl and data/vertex/val.jsonl in the shape the tuning service
-accepts: one user turn, one model turn, nothing else.
+Reads data/corpus/corpus-*.jsonl, writes data/vertex/train.jsonl in the shape the
+tuning service accepts: one user turn, one model turn, nothing else. If a
+holdout file exists at data/holdout/holdout.jsonl it is exported as val.jsonl;
+with no holdout, train covers the whole corpus.
 
 Every record is validated. A record with a thinking field, a reasoning part, a
 missing response, an extra turn or a duplicated id fails the build - the service
@@ -21,6 +22,7 @@ REPO = Path(__file__).resolve().parents[1]
 TRAIN_DIR = REPO / "data" / "corpus"
 HOLDOUT = REPO / "data" / "holdout" / "holdout.jsonl"
 OUT_DIR = REPO / "data" / "vertex"
+KEEP_TEACHER = "vectolith"
 BANNED_KEYS = {"thinking", "reasoning", "thought", "reasoning_content", "chain_of_thought"}
 
 
@@ -39,7 +41,7 @@ def read_jsonl(path: Path) -> list[dict]:
 
 
 def load_train() -> list[dict]:
-    files = sorted(TRAIN_DIR.glob("*.jsonl"))
+    files = sorted(TRAIN_DIR.glob("corpus-*.jsonl"))
     if not files:
         raise SystemExit(f"no shards in {TRAIN_DIR}")
     rows: list[dict] = []
@@ -58,8 +60,8 @@ def to_example(record: dict, where: str) -> dict:
         raise SystemExit(f"{where}: empty prompt")
     if not isinstance(response, str) or not response.strip():
         raise SystemExit(f"{where}: empty response")
-    if record.get("teacher") not in (None, "olly"):
-        raise SystemExit(f"{where}: teacher {record['teacher']!r} is not olly")
+    if record.get("teacher") not in (None, KEEP_TEACHER):
+        raise SystemExit(f"{where}: teacher {record['teacher']!r} is not {KEEP_TEACHER}")
     # Vertex supervised tuning reads contents/parts, not messages/content.
     return {"contents": [
         {"role": "user", "parts": [{"text": prompt.strip()}]},
@@ -72,7 +74,7 @@ def build(records: list[dict], label: str) -> tuple[list[dict], Counter]:
     examples = []
     domains: Counter = Counter()
     for index, record in enumerate(records):
-        rid = record.get("id") or f"{label}-{index}"
+        rid = record.get("seed_id") or f"{label}-{index}"
         if rid in seen:
             raise SystemExit(f"{label}: duplicate id {rid}")
         seen.add(rid)
@@ -101,18 +103,21 @@ def main() -> int:
 
     out = Path(args.out_dir)
     train, train_domains = build(load_train(), "train")
-    val, val_domains = build(read_jsonl(HOLDOUT), "val")
     if len(train) < 100 and not args.allow_small:
         raise SystemExit(f"train set has {len(train)} examples; pass --allow-small to override")
 
-    only_train = sorted(set(train_domains) - set(val_domains))
-    only_val = sorted(set(val_domains) - set(train_domains))
-    if only_train or only_val:
-        raise SystemExit(f"domain coverage gap: train-only {only_train}, val-only {only_val}")
+    val: list[dict] = []
+    val_domains: Counter = Counter()
+    if HOLDOUT.exists():
+        val, val_domains = build(read_jsonl(HOLDOUT), "val")
+        only_train = sorted(set(train_domains) - set(val_domains))
+        only_val = sorted(set(val_domains) - set(train_domains))
+        if only_train or only_val:
+            raise SystemExit(f"domain coverage gap: train-only {only_train}, val-only {only_val}")
 
     out.mkdir(parents=True, exist_ok=True)
     train_sha = write_jsonl(out / "train.jsonl", train)
-    val_sha = write_jsonl(out / "val.jsonl", val)
+    val_sha = write_jsonl(out / "val.jsonl", val) if val else None
     manifest = {
         "train_examples": len(train),
         "val_examples": len(val),
@@ -122,12 +127,12 @@ def main() -> int:
         "train_sha256": train_sha,
         "val_sha256": val_sha,
         "train_path": str((out / "train.jsonl").relative_to(REPO)),
-        "val_path": str((out / "val.jsonl").relative_to(REPO)),
+        "val_path": str((out / "val.jsonl").relative_to(REPO)) if val else None,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n",
                                        encoding="utf-8")
     print(json.dumps({k: manifest[k] for k in ("train_examples", "val_examples", "domains",
-                                              "train_sha256", "val_sha256")}, indent=2))
+                                              "train_sha256")}, indent=2))
     return 0
 
 

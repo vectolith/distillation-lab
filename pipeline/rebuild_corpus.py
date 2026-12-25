@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Rebuild the 4.0.0 corpus in place.
+
+One teacher only: every record kept has teacher == "vectolith" and source ==
+"handwritten".
+
+What it does:
+  1. reads every data/corpus/corpus-*.jsonl shard
+  2. checks required fields, recomputes response_sha256 (reports any that was off),
+     drops duplicate prompts and duplicate seed_ids
+  3. shuffles everything into train with seed 11 (no holdout)
+  4. rewrites data/corpus/corpus-NNN.jsonl (60 per shard), deleting stale shards
+  5. writes data/corpus/manifest.json
+
+Usage:
+    python3 pipeline/rebuild_corpus.py --dry-run
+    python3 pipeline/rebuild_corpus.py
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+CORPUS_DIR = REPO / "data" / "corpus"
+MANIFEST = CORPUS_DIR / "manifest.json"
+KEEP_TEACHER = "vectolith"
+KEEP_SOURCE = "handwritten"
+RELEASE = "4.0.0"
+SHARD_SIZE = 60
+SEED = 11
+
+
+def sha256_text(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def norm_prompt(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def load(verbose: bool = True) -> list[dict]:
+    files = sorted(CORPUS_DIR.glob("corpus-*.jsonl"))
+    if not files:
+        raise SystemExit("no corpus shards under %s" % CORPUS_DIR)
+
+    teachers: Counter = Counter()
+    kept: list[dict] = []
+    fixed = 0
+    seen_prompt: set[str] = set()
+    seen_id: set[str] = set()
+
+    for path in files:
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            teachers[rec.get("teacher")] += 1
+            if rec.get("teacher") != KEEP_TEACHER:
+                continue
+            for field in ("prompt", "response", "domain", "seed_id"):
+                if not isinstance(rec.get(field), str) or not rec[field].strip():
+                    raise SystemExit("%s:%d missing %s" % (path.name, lineno, field))
+            actual = sha256_text(rec["response"])
+            if rec.get("response_sha256") and rec["response_sha256"] != actual:
+                fixed += 1
+            rec["response_sha256"] = actual
+            rec["source"] = KEEP_SOURCE
+            key = norm_prompt(rec["prompt"])
+            if key in seen_prompt or rec["seed_id"] in seen_id:
+                continue
+            seen_prompt.add(key)
+            seen_id.add(rec["seed_id"])
+            kept.append(rec)
+
+    if verbose:
+        print("[rebuild] teachers in source: %s" % dict(teachers.most_common()))
+        print("[rebuild] kept %d records (%d response_sha256 corrected)" % (len(kept), fixed))
+    if not kept:
+        raise SystemExit("no records with teacher %s found" % KEEP_TEACHER)
+    return kept
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--shard-size", type=int, default=SHARD_SIZE)
+    args = ap.parse_args(argv)
+
+    records = load()
+    train = list(records)
+    random.Random(args.seed).shuffle(train)
+    per_domain = Counter(r["domain"] for r in train)
+
+    print("[rebuild] %d records, %d domains, %d shards at %d each"
+          % (len(train), len(per_domain), (len(train) + args.shard_size - 1) // args.shard_size,
+             args.shard_size))
+    for d in sorted(per_domain):
+        print("  %-24s %4d" % (d, per_domain[d]))
+
+    if args.dry_run:
+        print("[rebuild] dry run: nothing written")
+        return 0
+
+    for stale in CORPUS_DIR.glob("corpus-*.jsonl"):
+        stale.unlink()
+    paths = []
+    for i in range(0, len(train), args.shard_size):
+        chunk = train[i:i + args.shard_size]
+        path = CORPUS_DIR / ("corpus-%03d.jsonl" % (i // args.shard_size))
+        with path.open("w", encoding="utf-8") as fh:
+            for rec in chunk:
+                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        paths.append(path)
+
+    manifest = {
+        "schema": "vectolith/distillation-lab-corpus/3.0",
+        "teacher": KEEP_TEACHER,
+        "release": RELEASE,
+        "total_records": len(train),
+        "train_records": len(train),
+        "holdout_records": 0,
+        "holdout_rule": "none; every record is in train",
+        "shuffle_seed": args.seed,
+        "domains": len(per_domain),
+        "shards": len(paths),
+        "shard_size": args.shard_size,
+        "per_domain": {d: {"train": per_domain[d]} for d in sorted(per_domain)},
+        "files": {
+            "train_shards": [{"path": str(p.relative_to(REPO)),
+                              "records": sum(1 for _ in p.open(encoding="utf-8")),
+                              "sha256": sha256_file(p)} for p in paths],
+        },
+    }
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print("[rebuild] wrote %d shards, manifest updated" % len(paths))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
