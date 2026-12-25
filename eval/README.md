@@ -1,31 +1,42 @@
 # Eval harness (30 items)
 
-Items: cp-eval-001 .. cp-eval-030, unchanged so results stay comparable across
-versions. Rubrics live in eval/items_30.json.
+Items cp-eval-001 through cp-eval-030 and their criteria live in
+`eval/items_30.json`.
 
-## How grading works
+## Human quality grades
 
-No judge model. Deterministic checks first, human rubric second.
+No judge model is used. Generate or load model responses, then grade each response
+against every criterion in its rubric. Store one JSON object per line in a grade
+JSONL file:
 
-1. Generate responses from the tuned endpoint (eval/run_eval.py --items ... --endpoint ...),
-   or pass an existing jsonl with --responses.
-2. The script writes a per-domain table of deterministic defect flags.
-3. All 30 responses are then graded against the rubric by hand, per item, writing
-   per-item verdicts with the verbatim justification for each.
-4. Nothing is aggregated into a headline score before the per-item table exists.
+```json
+{"case_id":"cp-eval-001","grader":"reviewer-name","criteria":[
+  {"criterion_id":"c1","verdict":"pass","evidence":"exact words copied from the response"}]}
+```
+
+Each criterion must have one `pass` or `fail` verdict and nonempty evidence copied
+verbatim from that response. The tool checks rubric coverage, duplicate/unknown IDs,
+verdicts, and evidence. A partial run is allowed, but each response in it must be
+graded. It writes:
+
+- `report.json`: aggregate score, coverage and per-case scores, separate from defect flags
+- `report.md`: readable aggregate plus per-criterion verdicts and evidence
+- `grades.json`: normalized, auditable criterion grades
+
+The quality score is passed criteria divided by graded criteria. Coverage is the
+fraction of rubric cases graded. This score is the grader's judgment, not a model
+accuracy metric. Include the grader name in each grade record.
 
 ## Deterministic defect flags
 
-Computed without any model:
-- think_tag_leak: a thinking tag survived in the output
-- ends_with_question / opens_with_question: the reply asks the user to clarify
-  instead of answering
-- hedging_opener, empty, refusal_phrase
-
-Those counts are reproducible and are checked before any human reading.
+Computed separately without any model: `think_tag_leak`,
+`ends_with_question` / `opens_with_question`, `hedging_opener`, `empty`,
+and `refusal_phrase`. These flags are diagnostics, not quality grades.
 
 ## Commands
 
-    python3 eval/run_eval.py --run-tag <tag> --responses responses.jsonl
-    python3 eval/run_eval.py --run-tag <tag> --items eval/items_30.jsonl \
-        --endpoint <tuned-endpoint> --project "$GOOGLE_CLOUD_PROJECT" --location us
+```sh
+python3 eval/run_eval.py --run-tag <tag> --responses responses.jsonl --grades grades.jsonl
+python3 eval/run_eval.py --run-tag <tag> --items eval/items_30.jsonl \
+  --endpoint <tuned-endpoint> --project "$GOOGLE_CLOUD_PROJECT" --location us
+```
