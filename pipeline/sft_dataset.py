@@ -1,8 +1,8 @@
 """Corpus -> supervised fine-tuning files.
 
-Reads data/corpus/corpus-*.jsonl, writes data/vertex/train.jsonl in the shape the
+Reads ash-prime/corpus/corpus-*.jsonl, writes ash-prime/vertex/train.jsonl in the shape the
 tuning service accepts: one user turn, one model turn, nothing else. If a
-holdout file exists at data/holdout/holdout.jsonl it is exported as val.jsonl;
+holdout file exists at ash-prime/holdout/holdout.jsonl it is exported as val.jsonl;
 with no holdout, train covers the whole corpus.
 
 Every record is validated. A record with a thinking field, a reasoning part, a
@@ -19,9 +19,9 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-TRAIN_DIR = REPO / "data" / "corpus"
-HOLDOUT = REPO / "data" / "holdout" / "holdout.jsonl"
-OUT_DIR = REPO / "data" / "vertex"
+TRAIN_DIR = REPO / "ash-prime" / "corpus"
+HOLDOUT = REPO / "ash-prime" / "holdout" / "holdout.jsonl"
+OUT_DIR = REPO / "ash-prime" / "vertex"
 KEEP_TEACHER = "vectolith"
 BANNED_KEYS = {"thinking", "reasoning", "thought", "reasoning_content", "chain_of_thought"}
 

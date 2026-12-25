@@ -5,12 +5,12 @@ One teacher only: every record kept has teacher == "vectolith" and source ==
 "handwritten".
 
 What it does:
-  1. reads every data/corpus/corpus-*.jsonl shard
+  1. reads every ash-prime/corpus/corpus-*.jsonl shard
   2. checks required fields, recomputes response_sha256 (reports any that was off),
      drops duplicate prompts and duplicate seed_ids
   3. shuffles everything into train with seed 11 (no holdout)
-  4. rewrites data/corpus/corpus-NNN.jsonl (60 per shard), deleting stale shards
-  5. writes data/corpus/manifest.json
+  4. rewrites ash-prime/corpus/corpus-NNN.jsonl (60 per shard), deleting stale shards
+  5. writes ash-prime/corpus/manifest.json
 
 Usage:
     python3 pipeline/rebuild_corpus.py --dry-run
@@ -28,7 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-CORPUS_DIR = REPO / "data" / "corpus"
+CORPUS_DIR = REPO / "ash-prime" / "corpus"
 MANIFEST = CORPUS_DIR / "manifest.json"
 KEEP_TEACHER = "vectolith"
 KEEP_SOURCE = "handwritten"

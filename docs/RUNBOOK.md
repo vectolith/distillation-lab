@@ -20,7 +20,7 @@ bucket.
 
     python3 pipeline/sft_dataset.py
 
-Writes data/vertex/train.jsonl plus manifest.json (and data/vertex/val.jsonl only
+Writes ash-prime/vertex/train.jsonl plus manifest.json (and ash-prime/vertex/val.jsonl only
 when a holdout file exists; 4.0.0 has no holdout, so train is the whole corpus). The
 exporter refuses a record that is not exactly one user turn followed by one model
 turn, and refuses a thinking response, because supervised tuning rejects
@@ -35,7 +35,7 @@ Check the manifest before submitting: 1404 train, 24 domains, val_examples 0.
 That runs the export, uploads the files to $BUCKET/data/, submits the job to
 the base checkpoint named by MODEL_ID in us with adapter size 4, and polls until the job leaves the
 running state. It prints the tuned endpoint resource name when it finishes, and
-writes the job name to data/vertex/job.json.
+writes the job name to ash-prime/vertex/job.json.
 
     ./tools/run_vertex_sft.sh dry-run     # export + config only, submits nothing
     ./tools/run_vertex_sft.sh status      # poll an existing job, no resubmit
@@ -53,7 +53,7 @@ writes the job name to data/vertex/job.json.
 
 ## 4. Eval
 
-    python3 eval/run_eval.py --responses responses.jsonl --out eval/reports/<tag>
+    python3 ash-prime/eval/run_eval.py --responses responses.jsonl --out eval/reports/<tag>
 
 responses.jsonl is one object per eval item: seed_id, domain, prompt, response,
 reference. The script writes per-domain flag counts and a markdown report. The 30
@@ -64,5 +64,5 @@ tag.
 
 - Export: rerun pipeline/sft_dataset.py, it overwrites cleanly.
 - Upload: rerun tools/run_vertex_sft.sh, gcloud storage rsync skips identical files.
-- Job: ./tools/run_vertex_sft.sh status polls the job named in data/vertex/job.json.
+- Job: ./tools/run_vertex_sft.sh status polls the job named in ash-prime/vertex/job.json.
   A failed job is reported with its error message; nothing is resubmitted silently.
