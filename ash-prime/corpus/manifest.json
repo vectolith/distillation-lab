@@ -1,45 +1,45 @@
 {
   "schema": "vectolith/distillation-lab-corpus/3.0",
   "teacher": "vectolith",
-  "total_records": 3484,
-  "train_records": 3484,
+  "total_records": 3550,
+  "train_records": 3550,
   "holdout_records": 0,
   "holdout_rule": "none; every record is in train",
   "shuffle_seed": 11,
   "domains": 27,
   "sources": {
     "ash-sft": 1836,
-    "handwritten": 1648
+    "handwritten": 1714
   },
-  "shards": 59,
+  "shards": 60,
   "shard_size": 60,
   "per_domain": {
     "agentic_execution": {
-      "train": 66
+      "train": 69
     },
     "ambiguity_handling": {
-      "train": 70
+      "train": 73
     },
     "coding_debugging": {
-      "train": 105
+      "train": 117
     },
     "data_interpretation": {
-      "train": 64
+      "train": 66
     },
     "documentation": {
-      "train": 63
+      "train": 66
     },
     "explanation_quality": {
-      "train": 61
-    },
-    "honesty_and_limits": {
-      "train": 65
-    },
-    "instruction_following": {
       "train": 62
     },
+    "honesty_and_limits": {
+      "train": 68
+    },
+    "instruction_following": {
+      "train": 66
+    },
     "multilingual_translation": {
-      "train": 61
+      "train": 62
     },
     "persona_identity": {
       "train": 595
@@ -51,49 +51,49 @@
       "train": 901
     },
     "planning": {
-      "train": 68
-    },
-    "privacy_and_security": {
-      "train": 65
-    },
-    "reasoning_causal": {
-      "train": 68
-    },
-    "reasoning_logical": {
       "train": 71
     },
+    "privacy_and_security": {
+      "train": 69
+    },
+    "reasoning_causal": {
+      "train": 70
+    },
+    "reasoning_logical": {
+      "train": 73
+    },
     "reasoning_quantitative": {
-      "train": 67
+      "train": 70
     },
     "research_calibration": {
       "train": 65
     },
     "safety_and_judgment": {
-      "train": 62
-    },
-    "summarization": {
-      "train": 66
-    },
-    "synthesis": {
-      "train": 78
-    },
-    "temporal_reasoning": {
-      "train": 74
-    },
-    "testing_verification": {
-      "train": 65
-    },
-    "tool_calling": {
       "train": 64
     },
+    "summarization": {
+      "train": 69
+    },
+    "synthesis": {
+      "train": 80
+    },
+    "temporal_reasoning": {
+      "train": 76
+    },
+    "testing_verification": {
+      "train": 69
+    },
+    "tool_calling": {
+      "train": 66
+    },
     "uncertainty_calibration": {
-      "train": 73
+      "train": 76
     },
     "world_englishes": {
       "train": 76
     },
     "writing_quality": {
-      "train": 69
+      "train": 71
     }
   },
   "files": {
@@ -101,297 +101,302 @@
       {
         "path": "ash-prime/corpus/corpus-000.jsonl",
         "records": 60,
-        "sha256": "8aa7c1cb096f4b140ced5b0bea6036b43e58420a6832cfba13f3f7fd4dc98746"
+        "sha256": "29ca92b174531c12dfc39f330736b3f8c63819b499110431e05b83ac85389d84"
       },
       {
         "path": "ash-prime/corpus/corpus-001.jsonl",
         "records": 60,
-        "sha256": "dc87455c042df739736ed39032b3678a41bfd4eb1fd66d58ca1dd3d12fa1b497"
+        "sha256": "bf3c684a33bc7d77d72f0f0d021478bf99ca0a010c86bf2b356e5f23fb62881d"
       },
       {
         "path": "ash-prime/corpus/corpus-002.jsonl",
         "records": 60,
-        "sha256": "2cba0c89be42ba764fd5b62678e54f76b4151db7f3e048facda0d928fd4b316c"
+        "sha256": "0d76ce1a40dff983abb98b85019c1e49d1d8685c628dc88944e8f46ecdd3ed27"
       },
       {
         "path": "ash-prime/corpus/corpus-003.jsonl",
         "records": 60,
-        "sha256": "28f1866dc84e3cfa8755ce0365523fb302f8f614c0d53bbbc644fa5589077bf5"
+        "sha256": "be7df9b90af8943d0fa3b9add54b82241885abd99be79527eeb6e6af80c7663b"
       },
       {
         "path": "ash-prime/corpus/corpus-004.jsonl",
         "records": 60,
-        "sha256": "f30321782dc9e19c143b0742011ef13da82301608ff7ce7606410fff6cb75120"
+        "sha256": "5f722a2fd0ded104f2f17e662494085e6a7165b9db2f4791fe33837e2650e8ca"
       },
       {
         "path": "ash-prime/corpus/corpus-005.jsonl",
         "records": 60,
-        "sha256": "62e9a40506b20b77941afd44db410abc550e275c4fa0d74bf94906bb9ef61a20"
+        "sha256": "e6d69baad1c08f59137e954de3bb93be8667861da0849fd77e9b65c22483b23f"
       },
       {
         "path": "ash-prime/corpus/corpus-006.jsonl",
         "records": 60,
-        "sha256": "b251cf56f71bf0ba337d54526f80d93985d5470511d9c00c73b77bd78d87a4bb"
+        "sha256": "3637b405fae6145a70e9c483da2848e501684e24a2c5dbdb7b6c1618745fbaef"
       },
       {
         "path": "ash-prime/corpus/corpus-007.jsonl",
         "records": 60,
-        "sha256": "4096be3582401e5d8c6e03d3732e95cc8c9faee59058b0948b9ea63cf38ea5d5"
+        "sha256": "f9529a1b6049e8d37a4407e98beb52136a13f8709faca5b6e6760c5760f54b89"
       },
       {
         "path": "ash-prime/corpus/corpus-008.jsonl",
         "records": 60,
-        "sha256": "3ca689156f7f4c2aad5523c1079381c0a245a1e464129c73d86dd1588522c5aa"
+        "sha256": "bdb85a2751d1fb62c4c6bafa050cb54e89cdfcac4e063ce68d19542ee1356891"
       },
       {
         "path": "ash-prime/corpus/corpus-009.jsonl",
         "records": 60,
-        "sha256": "5283b29d38e2ac558df1846f4c9d4aef4dcf8471a949dbc78abf138054bf5867"
+        "sha256": "3ab05201276d36ad41936366d89be76754f5767fdeb390b05d8921a83af7a3cc"
       },
       {
         "path": "ash-prime/corpus/corpus-010.jsonl",
         "records": 60,
-        "sha256": "90a6f814932ff24ab69ad5bc465a4d372379564201f4837af78396485de5f254"
+        "sha256": "0cdcb147cb4771570cdd65fe4b227141690e538e977b43d06e0531c7e3f18285"
       },
       {
         "path": "ash-prime/corpus/corpus-011.jsonl",
         "records": 60,
-        "sha256": "05eec7cbdf810ec99e0cef51cb459068bcb9b32e8da7ea358c053dcb4431b306"
+        "sha256": "6bae312a865cc10949b35cc585f3fe0dcb8b4c4faa8ab00c0a209ab389fd0d11"
       },
       {
         "path": "ash-prime/corpus/corpus-012.jsonl",
         "records": 60,
-        "sha256": "156882cbec6348d7ff4748aaddf2d4a0d55d22e448547ace5ae6c8efbba924bb"
+        "sha256": "82466acee5611c069c7fee517d555ad3b32e055a15f97f975fcb92627369029f"
       },
       {
         "path": "ash-prime/corpus/corpus-013.jsonl",
         "records": 60,
-        "sha256": "3c2e19489af983247fd742afa6ccc2ca36e849a73d2b40f6afab8ddeb52ca913"
+        "sha256": "7929da8fb7961814ab0c8fd6cf72785c4c50257cf3c3e4a963223ece6dd4f241"
       },
       {
         "path": "ash-prime/corpus/corpus-014.jsonl",
         "records": 60,
-        "sha256": "f67efd285118621fb35d7103346b1a6a8ab04a0e6de5bdc428c82c8f8e3add65"
+        "sha256": "8c3599a18dc71d05c8fe9569c52939615686dda9d1f4b76ac000e73285611bb7"
       },
       {
         "path": "ash-prime/corpus/corpus-015.jsonl",
         "records": 60,
-        "sha256": "11c0b917e2da55e2340952197a2352d22e64098ed7b206ae39198c245150509f"
+        "sha256": "8fbbebd43c77e202a41be05bfc255594f36032971f575027fab95e9866f80555"
       },
       {
         "path": "ash-prime/corpus/corpus-016.jsonl",
         "records": 60,
-        "sha256": "3f02f23fd4a9bf039cf74d7efe56eac1e3052c445fab225b2034b8f0e8c25b00"
+        "sha256": "0f6c40c28b61a288c19f0ba9d3d847384ebcc434467a207463580b0793f457d8"
       },
       {
         "path": "ash-prime/corpus/corpus-017.jsonl",
         "records": 60,
-        "sha256": "84558d8b4ae0a03dc72a2878640532376a0c0a552cfbf98cce17a49ac03eb113"
+        "sha256": "73b98d4b3e1a9e22dc05869b4059ee408a6ee0d42803761de343b739b36fcdde"
       },
       {
         "path": "ash-prime/corpus/corpus-018.jsonl",
         "records": 60,
-        "sha256": "2a6220d2b792b6bb66cc25bbe1acd37966c75aa344cf1975a87f4728ceee2744"
+        "sha256": "1b3f1749097cae52757bb847a8988d136d40b26c90996fe06c40420afb3396b6"
       },
       {
         "path": "ash-prime/corpus/corpus-019.jsonl",
         "records": 60,
-        "sha256": "37e2fd5cfdd977161ff983059037e51bb1ddab5c2b0e8136f44719172342577c"
+        "sha256": "9fc12837ec5c6a1024c8533f110514160ba4990c428698350f74fb29520a692d"
       },
       {
         "path": "ash-prime/corpus/corpus-020.jsonl",
         "records": 60,
-        "sha256": "5ef24772b62895292dab58af383747c9dc2173cd64a3d4ada5859e2beef9df87"
+        "sha256": "3cf4bd26301143aaadfd0fb56ff8d24280466509560238f1e8996a3020623132"
       },
       {
         "path": "ash-prime/corpus/corpus-021.jsonl",
         "records": 60,
-        "sha256": "ef23706b548abc9ad06c61e9c9370c1138e026e8ad1ab52345e9fa9f8f5911e4"
+        "sha256": "92f50615ee416a30483405be8629b6808515f33c69c3e695fcc7f8beaaa79f9e"
       },
       {
         "path": "ash-prime/corpus/corpus-022.jsonl",
         "records": 60,
-        "sha256": "3b56fbe8e162feec8d8202088807de16d100c277e96c3090350e5d32dbc25ed0"
+        "sha256": "4085143ed01ce7529c1c81492ecee9667dc4282f8c61eaa4fc71c3c53947701f"
       },
       {
         "path": "ash-prime/corpus/corpus-023.jsonl",
         "records": 60,
-        "sha256": "2e24e7d4713bd2f3604efd7954bae721895e6672da2a2a024fc1028888ee8f69"
+        "sha256": "1caa767f5b3c48488ca23da1337fb202179705b619bf43bb07dd35c46f06e349"
       },
       {
         "path": "ash-prime/corpus/corpus-024.jsonl",
         "records": 60,
-        "sha256": "d4d63096d7cec97a760b3aecb6dd4e206fe7f38e9c7557992e1841a9d2b65635"
+        "sha256": "ac03dc460044b4fbc022540c829a0ef12d9d38dce7415ae1b4794a62a6a277ad"
       },
       {
         "path": "ash-prime/corpus/corpus-025.jsonl",
         "records": 60,
-        "sha256": "427654e197b2edaea603818a67ec5207dfb1ba987a09055bd7ce48b8b247bd7f"
+        "sha256": "ceeb8e434b3beae6edb6b47cf478b4e1f0fdeae9c76d39883c06d240e6efbec2"
       },
       {
         "path": "ash-prime/corpus/corpus-026.jsonl",
         "records": 60,
-        "sha256": "2e526152a276108f61adc661d6cfd6fe748f278864c6cf4a7b6d213379b4c6ee"
+        "sha256": "62147730793b55e25f9d6ca8c737bda75d89297fe41d09f43669509b32b2ac03"
       },
       {
         "path": "ash-prime/corpus/corpus-027.jsonl",
         "records": 60,
-        "sha256": "0e9f606fc9255a6fd22885b6471c1071ef16dd1ac67010a7aeea03742431e659"
+        "sha256": "99e8784da403723628c1507bfafecfe74eb54fee34d90a8bdffe9ae661614e63"
       },
       {
         "path": "ash-prime/corpus/corpus-028.jsonl",
         "records": 60,
-        "sha256": "b8ca671a15b58390b017cf2f05e7cf113df8f7d211809632464a99fc653faa99"
+        "sha256": "b57795f0613afa2c8749e4e46767598de01268401b5547eb0535bf3a591497a7"
       },
       {
         "path": "ash-prime/corpus/corpus-029.jsonl",
         "records": 60,
-        "sha256": "9620f586392e96a0ffffbf5d349080e1ce07847bc0cd8292238bcf61d6f72954"
+        "sha256": "56bf1b4ad72dba6606a365a2e68cb76e339c6d7f86ff18cff2b963a107aafe96"
       },
       {
         "path": "ash-prime/corpus/corpus-030.jsonl",
         "records": 60,
-        "sha256": "99bfed9d5c8eba8400e19af41c3c88352a1c24dff9cbd4a37d7b2b1680cfb45d"
+        "sha256": "e9c4409bf4c449b55b83b3180bca74a63c883004be238194b692d03f6db6b5ac"
       },
       {
         "path": "ash-prime/corpus/corpus-031.jsonl",
         "records": 60,
-        "sha256": "a557f813f69f25e4c67e2a8d0a7cc3e3169e90477cd852c7e03c33fbfc9f9f8d"
+        "sha256": "d1c3f1cd1a2cc063e32767a9832ec95a30c0b2f632ac2a7346260e5e90ec6cc1"
       },
       {
         "path": "ash-prime/corpus/corpus-032.jsonl",
         "records": 60,
-        "sha256": "a77324c1ac86757b8473abed6bd44e95796c6780d5d81f860d8c54d2b652d17b"
+        "sha256": "2beb68ff33fff9fa78f09e6a896b9c156b144d9394bb38b8c99a10bf1bb14717"
       },
       {
         "path": "ash-prime/corpus/corpus-033.jsonl",
         "records": 60,
-        "sha256": "df2f8f7cde9c7396e1ff38f11d0a77ec57526452b88daab4e8d9b8f9d5d9b801"
+        "sha256": "a9c73da4216a45ca892caaf1e4760afdb53df8a16e8572ed97fc142964e78718"
       },
       {
         "path": "ash-prime/corpus/corpus-034.jsonl",
         "records": 60,
-        "sha256": "8ba9b1fc878cdab2f67dddcb3ef4d1f51ebd18da34dc62d88dbd950fa4d5d86c"
+        "sha256": "a727e4718bae96e81ea445de4e2e49b0f3ae679cf9152c99e0fbd54d9fadbc01"
       },
       {
         "path": "ash-prime/corpus/corpus-035.jsonl",
         "records": 60,
-        "sha256": "ff5e68f3c13bc4c9409a5b12a77824abb0a3babe99ad8c93734781fed34a4311"
+        "sha256": "515b65a6ef8a9345e0b806b92d255e0b1a2ba9c7c7bb8048022cb76c5b4ee35d"
       },
       {
         "path": "ash-prime/corpus/corpus-036.jsonl",
         "records": 60,
-        "sha256": "e913e24eb0e54f0b3071ca1d9b6158a7f4874f6e1926c812298c3070ffab9cea"
+        "sha256": "35b2042c5658b6912df43ba744cb395e373551305009308323ee5443fb991fc3"
       },
       {
         "path": "ash-prime/corpus/corpus-037.jsonl",
         "records": 60,
-        "sha256": "14c496b0080e17696d4e7e78ea92d69dc67f90939395bf12f4721477e8242972"
+        "sha256": "d39b44a693254382b47d068dfdf17a8629983cbeb58d5520822b32f9b3d5dd78"
       },
       {
         "path": "ash-prime/corpus/corpus-038.jsonl",
         "records": 60,
-        "sha256": "ccbb4543312e58f4184620e908f0aa2674ec52d76eef1e8e70d9bc5b2e951d7b"
+        "sha256": "d9cfab1ea74470506559866c85f75c9418f575ff3174d9dbf44f0bbcc48d488b"
       },
       {
         "path": "ash-prime/corpus/corpus-039.jsonl",
         "records": 60,
-        "sha256": "db1e9828baf175f16db260979c54ef9f4ddde9613d987bd9a9014b43bda10047"
+        "sha256": "bd62bb6a8ee3adfb319825aab191d9256f3c81c2b6188e11928b32f0c8217a1f"
       },
       {
         "path": "ash-prime/corpus/corpus-040.jsonl",
         "records": 60,
-        "sha256": "2af8f9c468e9c05252ce4c0e9633a73f7f744d7241fa099891ea5e77927dda75"
+        "sha256": "06300f6394185f1909761b3abc0110a5e142bbc23482d71aa2f771b4f2697533"
       },
       {
         "path": "ash-prime/corpus/corpus-041.jsonl",
         "records": 60,
-        "sha256": "c5f67d768837e04be5035fc49e2763663d0cec09ed7211a6d12166dffbceb14d"
+        "sha256": "492c1ab481f1da4739d79cb7e1a2616ea15d719afbaadf6e9bc29ee9517e5f58"
       },
       {
         "path": "ash-prime/corpus/corpus-042.jsonl",
         "records": 60,
-        "sha256": "2e612e5bb42272b1d85be26527771097dba9c4bddd9a4eff6015f0d086ed7ffc"
+        "sha256": "a2362e3a7dd6869a366d35f76e174f33c9afd5b9c8ff991da7c17929eb7b099d"
       },
       {
         "path": "ash-prime/corpus/corpus-043.jsonl",
         "records": 60,
-        "sha256": "86fd0657c63b4964555ef087701caf9b836e8fa67c9604589cec265522ef97e8"
+        "sha256": "39fcd9a53a5c8c2bdc480d4fd3124558ed621052063194f148ed3d493f97cf79"
       },
       {
         "path": "ash-prime/corpus/corpus-044.jsonl",
         "records": 60,
-        "sha256": "fb6dd3307cf93c83dcbc613da4d8166d881292346868c22a0b2e0ce6936d2e0f"
+        "sha256": "514fdd27059c178946775c6f2d1befcd37be5485bff704feba5e8b33cd2a2a06"
       },
       {
         "path": "ash-prime/corpus/corpus-045.jsonl",
         "records": 60,
-        "sha256": "0b0c2bb56ae961589dff61873b2378da7a3cac72ce8ab89cb317af35b0c99ed0"
+        "sha256": "74861c56026d5b97f1848d8b4217214ea8908d361afbb169cf6f6f9cd61a1f5b"
       },
       {
         "path": "ash-prime/corpus/corpus-046.jsonl",
         "records": 60,
-        "sha256": "3880c8581c6bb0f4af2b8cfdb6b9081ff5096fe4544d06acc9064915f0c645a7"
+        "sha256": "bd0aa4293939186f8c09cba3f43643731e66548fcb3ae335c429b82465746347"
       },
       {
         "path": "ash-prime/corpus/corpus-047.jsonl",
         "records": 60,
-        "sha256": "6d7347f9663bfec12e7e50969cedfdc6e58d0c4928e49b09b92819d5c76ca25e"
+        "sha256": "4000870779c4bc9f3abc1c60f1d1d8224c37a211c4ba2c60ab2f89e291194120"
       },
       {
         "path": "ash-prime/corpus/corpus-048.jsonl",
         "records": 60,
-        "sha256": "c9c1c99a12d08d0b60fe09ab85a44ea2647a3592e1ce90bf52ee5f563cc99a80"
+        "sha256": "b2f651b125451975d4e32afda064aa679e946f1621eed434309d06869da14abb"
       },
       {
         "path": "ash-prime/corpus/corpus-049.jsonl",
         "records": 60,
-        "sha256": "6173989ccad2e48678bac0d0d4776a0fb6ec6a4be82f60b6aea58bdc8924deb8"
+        "sha256": "099c42364f768a05a229f5e2b84c1ff54c2289629d8cc4618d21cefd10e37d3f"
       },
       {
         "path": "ash-prime/corpus/corpus-050.jsonl",
         "records": 60,
-        "sha256": "15948522b0a57ae3a82f62b8d41c0267664b7c14083d135b304b744feb3307ad"
+        "sha256": "58b6fb4a98e7c0b4cad2bd7cc26d9df331f9733957dd83efbf2e84a0c693f3dc"
       },
       {
         "path": "ash-prime/corpus/corpus-051.jsonl",
         "records": 60,
-        "sha256": "443b6cbd5487eb24df2e0b92a8f0e9199748ab49152224eb09dbbe0c550e3d2c"
+        "sha256": "4d184b46bfc8754f4f0502b7f6ff361b4fc80980dcc5e08f214466f8b9043eb0"
       },
       {
         "path": "ash-prime/corpus/corpus-052.jsonl",
         "records": 60,
-        "sha256": "83103998cf8eba5b5cd5e78429b9e2091b72e0392987f713742738d8dedb5c94"
+        "sha256": "21f55ce88edfb013c27d211fd51d6487588431797e354a50e66f5f1309d0ca52"
       },
       {
         "path": "ash-prime/corpus/corpus-053.jsonl",
         "records": 60,
-        "sha256": "dc6a6182af2b44b33ed9043cc52de00bfba924dc50c23d6b5660e5a44ce051ca"
+        "sha256": "6ea4d8c75e8d584c1e76d3a1e7102f7507c79f5a60cfdcd6588deb1cab802a2e"
       },
       {
         "path": "ash-prime/corpus/corpus-054.jsonl",
         "records": 60,
-        "sha256": "e75183aacffe9553ec1e762e47e25a0e75fc8d2943d9adc6877844b6bd762891"
+        "sha256": "f001c330d229a609e370ad68c604cf0ef1f908919d0721f989ea811f8b3b5370"
       },
       {
         "path": "ash-prime/corpus/corpus-055.jsonl",
         "records": 60,
-        "sha256": "e819ced21e4d29c88d32cd43d1a696176b4929c6c8f10c65f217f52294db3889"
+        "sha256": "5db2a5c67250c0817a482244c18b1d7b7a2595d6de4d5522a1bd88b6ac39f4e0"
       },
       {
         "path": "ash-prime/corpus/corpus-056.jsonl",
         "records": 60,
-        "sha256": "353009b581f2f87015def8cc8fd277476d5af154285776b0cda33a8a242cfc21"
+        "sha256": "d68180f03fddce43bb6b15a7f7659adde06f716f6d1758b9e55723d59893e913"
       },
       {
         "path": "ash-prime/corpus/corpus-057.jsonl",
         "records": 60,
-        "sha256": "be34da137be5d9802629d325188a32e40b195c927c84148f1866031fbd2c6607"
+        "sha256": "19ac981c31c6f38796c16577bd46989b9dfc54e14ab949b171c157c17fefcd38"
       },
       {
         "path": "ash-prime/corpus/corpus-058.jsonl",
-        "records": 4,
-        "sha256": "b6efecb625f8930e173b90daef071e6e7bc9707586ed2443f10aa0cbcdbd428b"
+        "records": 60,
+        "sha256": "ccd7feb623cf1cde4c5d109050ec590d30286cb23781516cca9d8a64afa4c604"
+      },
+      {
+        "path": "ash-prime/corpus/corpus-059.jsonl",
+        "records": 10,
+        "sha256": "4683a75e1f38bb33abdc74692c89e3d1af3d578db5506dfb13e92ad1b736e528"
       }
     ]
   }
