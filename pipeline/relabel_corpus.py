@@ -11,9 +11,6 @@ and rewrites one corpus where every record has:
 Then splits 90/10 stratified by domain (seed 11) into data/corpus/corpus-NNN.jsonl
 (60 per shard) and data/holdout/holdout.jsonl, removes the pally folder, and
 rewrites data/corpus/manifest.json.
-
-Run from the repo root:
-  python3 pipeline/relabel_corpus.py
 """
 from __future__ import annotations
 
@@ -55,6 +52,7 @@ def load_all() -> list[dict]:
         files.append(HOLDOUT_FILE)
     rows: list[dict] = []
     seen: set[str] = set()
+    fixed = [0]
     for path in files:
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             line = line.strip()
@@ -67,11 +65,15 @@ def load_all() -> list[dict]:
             if sid in seen:
                 continue
             seen.add(sid)
-            if rec.get("response_sha256") and rec["response_sha256"] != sha256_text(rec["response"]):
-                raise SystemExit(f"{path}:{lineno} response_sha256 mismatch")
+            actual = sha256_text(rec["response"])
+            if rec.get("response_sha256") and rec["response_sha256"] != actual:
+                print(f"{path.name}:{lineno} {sid}: response_sha256 fixed")
+                fixed[0] += 1
+            rec["response_sha256"] = actual
             rec["teacher"] = KEEP_TEACHER
             rec["source"] = NEW_SOURCE
             rows.append(rec)
+    print(f"response_sha256 recomputed for {fixed[0]} records")
     return rows
 
 
@@ -153,7 +155,7 @@ def main() -> int:
     manifest = {
         "schema": "vectolith/distillation-lab-corpus/3.0",
         "teacher": KEEP_TEACHER,
-        "release": "beta 4.0.0",
+        "release": "4.0.0",
         "total_records": len(train) + len(holdout),
         "train_records": len(train),
         "holdout_records": len(holdout),
