@@ -1,0 +1,35 @@
+name: Import Ash Prime SFT
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the released Ash Prime SFT records
+        run: |
+          curl -fsSL -o /tmp/v0.1.1-sft.jsonl \
+            https://raw.githubusercontent.com/vectolith/ash-prime/main/training/v0.1.1-sft.jsonl
+          wc -l /tmp/v0.1.1-sft.jsonl
+      - name: Convert to corpus shape
+        run: python3 ash-prime/pipeline/import_ash_sft.py --src /tmp/v0.1.1-sft.jsonl
+      - name: Rebuild shards and manifest
+        run: python3 ash-prime/pipeline/rebuild_corpus.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ash-prime/corpus
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "corpus: import ash prime sft records"
+          git push
