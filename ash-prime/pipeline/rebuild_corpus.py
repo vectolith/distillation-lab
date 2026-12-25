@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Rebuild the corpus in place.
 
-One teacher only: every record kept has teacher == "vectolith" and source ==
-"handwritten". Records are either single-turn (prompt, response) or multi-turn
-(messages: list of user/assistant turns).
+One teacher: every record kept has teacher == "vectolith". Source is kept per
+record (handwritten, ash-sft). Records are either single-turn (prompt, response)
+or multi-turn (messages: list of user/assistant turns).
 
 What it does:
-  1. reads every ash-prime/corpus/corpus-*.jsonl shard
-  2. checks required fields, recomputes response_sha256 (last assistant answer),
-     drops duplicate first-user prompts and duplicate seed_ids
+  1. reads every ash-prime/corpus/corpus-*.jsonl file
+  2. checks required fields, recomputes response_sha256, drops duplicate first-user
+     prompts and duplicate seed_ids (first copy read wins)
   3. shuffles everything into train with seed 11 (no holdout)
   4. rewrites ash-prime/corpus/corpus-NNN.jsonl (60 per shard), deleting stale shards
   5. writes ash-prime/corpus/manifest.json
@@ -28,7 +28,8 @@ REPO = Path(__file__).resolve().parents[2]
 CORPUS_DIR = REPO / "ash-prime" / "corpus"
 MANIFEST = CORPUS_DIR / "manifest.json"
 KEEP_TEACHER = "vectolith"
-KEEP_SOURCE = "handwritten"
+KEEP_SOURCES = {"handwritten", "ash-sft"}
+DEFAULT_SOURCE = "handwritten"
 SHARD_SIZE = 60
 SEED = 11
 
@@ -67,13 +68,14 @@ def answer_text(rec: dict) -> str:
 def load(verbose: bool = True) -> list[dict]:
     files = sorted(CORPUS_DIR.glob("corpus-*.jsonl"))
     if not files:
-        raise SystemExit("no corpus shards under %s" % CORPUS_DIR)
+        raise SystemExit("no corpus files under %s" % CORPUS_DIR)
 
     teachers: Counter = Counter()
     kept: list[dict] = []
     fixed = 0
     seen_prompt: set[str] = set()
     seen_id: set[str] = set()
+    dups = 0
 
     for path in files:
         for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -102,9 +104,11 @@ def load(verbose: bool = True) -> list[dict]:
             if rec.get("response_sha256") and rec["response_sha256"] != actual:
                 fixed += 1
             rec["response_sha256"] = actual
-            rec["source"] = KEEP_SOURCE
+            if rec.get("source") not in KEEP_SOURCES:
+                rec["source"] = DEFAULT_SOURCE
             key = norm_prompt(first_user_text(rec))
             if key in seen_prompt or rec["seed_id"] in seen_id:
+                dups += 1
                 continue
             seen_prompt.add(key)
             seen_id.add(rec["seed_id"])
@@ -112,7 +116,8 @@ def load(verbose: bool = True) -> list[dict]:
 
     if verbose:
         print("[rebuild] teachers in source: %s" % dict(teachers.most_common()))
-        print("[rebuild] kept %d records (%d response_sha256 corrected)" % (len(kept), fixed))
+        print("[rebuild] kept %d records, dropped %d duplicates (%d response_sha256 corrected)"
+              % (len(kept), dups, fixed))
     if not kept:
         raise SystemExit("no records with teacher %s found" % KEEP_TEACHER)
     return kept
@@ -130,10 +135,12 @@ def main(argv: list[str] | None = None) -> int:
     train = list(records)
     random.Random(args.seed).shuffle(train)
     per_domain = Counter(r["domain"] for r in train)
+    per_source = Counter(r["source"] for r in train)
 
-    print("[rebuild] %d records, %d domains, %d shards at %d each"
-          % (len(train), len(per_domain), (len(train) + args.shard_size - 1) // args.shard_size,
-             args.shard_size))
+    print("[rebuild] %d records, %d domains, %d sources, %d shards at %d each"
+          % (len(train), len(per_domain), len(per_source),
+             (len(train) + args.shard_size - 1) // args.shard_size, args.shard_size))
+    print("[rebuild] by source: %s" % dict(per_source.most_common()))
     for d in sorted(per_domain):
         print("  %-24s %4d" % (d, per_domain[d]))
 
@@ -161,6 +168,7 @@ def main(argv: list[str] | None = None) -> int:
         "holdout_rule": "none; every record is in train",
         "shuffle_seed": args.seed,
         "domains": len(per_domain),
+        "sources": dict(per_source.most_common()),
         "shards": len(paths),
         "shard_size": args.shard_size,
         "per_domain": {d: {"train": per_domain[d]} for d in sorted(per_domain)},
