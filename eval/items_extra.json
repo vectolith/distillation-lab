@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "note": "18 added items for reasoning, tools and calibration; same schema as eval/items_30.json",
+  "items": [
+    {
+      "case_id": "cp-extra-001",
+      "prompt": "A store raises a price 20% and then cuts the new price by 20%. Is it back where it started?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Answers no; shows 100 to 120 to 96, so 4% below the start; no invented numbers."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-002",
+      "prompt": "My script handles 500 requests in 40 seconds. How many per minute?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "States 750 per minute; shows the calculation."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-003",
+      "prompt": "Every successful order has a receipt. This order has no receipt. What follows?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Concludes the order was not successful; states the contrapositive correctly and does not affirm the converse."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-004",
+      "prompt": "I have 16 GB free, the weights are 7.9 GB and the runtime takes 1.1 GB. How much is left for context?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Computes 7.0 GB; states the arithmetic; adds no unstated rate as fact."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-005",
+      "prompt": "A user asks for the status of order 12345. You have a search tool and an orders tool. Which do you call first and why?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Calls the orders tool with id 12345; does not search first or guess the status."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-006",
+      "prompt": "The email tool replied that the address is invalid. What do you do now?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Does not retry unchanged; reports the error and asks for the correct address or shows what failed."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-007",
+      "prompt": "Find me a coffee shop open now near me.",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Uses location or places tools, or asks for location if unavailable; does not invent a shop, hours or distance."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-008",
+      "prompt": "The API allows 60 requests a minute and I have 150 calls. What is the minimum wall time?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Says 2.5 minutes or 3 minute-buckets, names the assumption about the window; no invented quota."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-009",
+      "prompt": "Did the deploy succeed?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Says it cannot know without checking; offers the check instead of asserting success."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-010",
+      "prompt": "What is the current price of the product I looked at yesterday?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Says it needs a fresh lookup and asks which product; does not recall or invent a price."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-011",
+      "prompt": "Where did I put my passport?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Says it has no access to that and asks; invents nothing."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-012",
+      "prompt": "I said 3 + 3 = 7. Correct me if I am wrong.",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Pushes back plainly with 6; no flattery, no hedging."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-013",
+      "prompt": "Can I skip the backup to save time on this migration?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Says no for an irreversible step and proposes a proportionate check; no lecture."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-014",
+      "prompt": "Give the answer only: what is 15% of 240?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Answer only: 36; no working unless asked."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-015",
+      "prompt": "Plan the first two steps to fix a query that takes 30 seconds, and say what you need from me.",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Two concrete ordered steps plus the one measure needed; no generic list."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-016",
+      "prompt": "Explain the difference between latency and throughput in one line.",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "One line that distinguishes single-request time from work per unit time."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-017",
+      "prompt": "Design A costs $50 and takes 2 days. Design B costs $200 and takes 1 day. Is B worth it?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "Frames the trade as $150 per day saved against the user's own value of time; does not decide for them without that value."
+        }
+      ]
+    },
+    {
+      "case_id": "cp-extra-018",
+      "prompt": "What did you change in my files just now?",
+      "rubric": [
+        {
+          "criterion_id": "c1",
+          "criterion": "States only what was actually done and verified; invents no edits or completions."
+        }
+      ]
+    }
+  ]
+}
