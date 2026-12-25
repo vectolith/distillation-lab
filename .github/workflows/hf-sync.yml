@@ -22,5 +22,6 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing" >&2; exit 1; fi
-          hf upload vectolith/distillation-lab data data --repo-type dataset --token "$HF_TOKEN"
+              hf upload vectolith/distillation-lab data data --repo-type dataset --token "$HF_TOKEN"
+              hf upload vectolith/distillation-lab datasets datasets --repo-type dataset --token "$HF_TOKEN"
           hf upload vectolith/distillation-lab eval eval --repo-type dataset --token "$HF_TOKEN"

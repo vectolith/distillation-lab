@@ -112,3 +112,11 @@ iteration figure and an ETA printed from step 20 onward. Train loss starts aroun
 epoch boundary. Adapters land in `outputs/ash-prime-v9/epoch-N` locally and in
 `vectolith/ash-prime-v9` at `epoch-1/`, `epoch-2/`, `epoch-3/` on the hub, each
 folder holding the adapter, the tokenizer and the run config for that epoch.
+
+## Hugging Face datasets
+
+datasets/ash-prime-sft/data.parquet and datasets/ash-prime-eval/data.parquet are
+the corpus in Hugging Face parquet form (columns: seed_id, domain, prompt,
+system, response). Regenerate with python3 pipeline/to_hf_datasets.py. The
+hf-sync workflow mirrors data/, eval/ and datasets/ to the
+vectolith/distillation-lab dataset repo.
