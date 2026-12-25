@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
-"""Rebuild the 4.0.0 corpus in place.
+"""Rebuild the corpus in place.
 
 One teacher only: every record kept has teacher == "vectolith" and source ==
-"handwritten".
+"handwritten". Records are either single-turn (prompt, response) or multi-turn
+(messages: list of user/assistant turns).
 
 What it does:
   1. reads every ash-prime/corpus/corpus-*.jsonl shard
-  2. checks required fields, recomputes response_sha256 (reports any that was off),
-     drops duplicate prompts and duplicate seed_ids
+  2. checks required fields, recomputes response_sha256 (last assistant answer),
+     drops duplicate first-user prompts and duplicate seed_ids
   3. shuffles everything into train with seed 11 (no holdout)
   4. rewrites ash-prime/corpus/corpus-NNN.jsonl (60 per shard), deleting stale shards
   5. writes ash-prime/corpus/manifest.json
-
-Usage:
-    python3 ash-prime/pipeline/rebuild_corpus.py --dry-run
-    python3 ash-prime/pipeline/rebuild_corpus.py
 """
 from __future__ import annotations
 
@@ -32,7 +29,6 @@ CORPUS_DIR = REPO / "ash-prime" / "corpus"
 MANIFEST = CORPUS_DIR / "manifest.json"
 KEEP_TEACHER = "vectolith"
 KEEP_SOURCE = "handwritten"
-RELEASE = "4.0.0"
 SHARD_SIZE = 60
 SEED = 11
 
@@ -51,6 +47,21 @@ def sha256_file(path: Path) -> str:
 
 def norm_prompt(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def first_user_text(rec: dict) -> str:
+    if "messages" in rec:
+        for m in rec["messages"]:
+            if m.get("role") == "user":
+                return m.get("content", "")
+        return ""
+    return rec.get("prompt", "")
+
+
+def answer_text(rec: dict) -> str:
+    if "messages" in rec:
+        return rec["messages"][-1].get("content", "")
+    return rec.get("response", "")
 
 
 def load(verbose: bool = True) -> list[dict]:
@@ -73,15 +84,26 @@ def load(verbose: bool = True) -> list[dict]:
             teachers[rec.get("teacher")] += 1
             if rec.get("teacher") != KEEP_TEACHER:
                 continue
-            for field in ("prompt", "response", "domain", "seed_id"):
+            for field in ("domain", "seed_id"):
                 if not isinstance(rec.get(field), str) or not rec[field].strip():
                     raise SystemExit("%s:%d missing %s" % (path.name, lineno, field))
-            actual = sha256_text(rec["response"])
+            if "messages" in rec:
+                msgs = rec["messages"]
+                if not isinstance(msgs, list) or len(msgs) < 2 or msgs[-1].get("role") != "assistant":
+                    raise SystemExit("%s:%d bad messages" % (path.name, lineno))
+                for m in msgs:
+                    if m.get("role") not in ("user", "assistant") or not str(m.get("content", "")).strip():
+                        raise SystemExit("%s:%d bad turn" % (path.name, lineno))
+            else:
+                for field in ("prompt", "response"):
+                    if not isinstance(rec.get(field), str) or not rec[field].strip():
+                        raise SystemExit("%s:%d missing %s" % (path.name, lineno, field))
+            actual = sha256_text(answer_text(rec))
             if rec.get("response_sha256") and rec["response_sha256"] != actual:
                 fixed += 1
             rec["response_sha256"] = actual
             rec["source"] = KEEP_SOURCE
-            key = norm_prompt(rec["prompt"])
+            key = norm_prompt(first_user_text(rec))
             if key in seen_prompt or rec["seed_id"] in seen_id:
                 continue
             seen_prompt.add(key)
@@ -133,7 +155,6 @@ def main(argv: list[str] | None = None) -> int:
     manifest = {
         "schema": "vectolith/distillation-lab-corpus/3.0",
         "teacher": KEEP_TEACHER,
-        "release": RELEASE,
         "total_records": len(train),
         "train_records": len(train),
         "holdout_records": 0,
