@@ -1,17 +1,27 @@
 # distillation-lab
 
-Data and tuning files for the ASH PRIME models (vectolith). Each model has its own folder.
+Datasets and tuning files for the ASH PRIME models.
 
-## ash-prime/
+## Layout
 
-- `ash-prime/corpus/` — 1404 records, 24 domains, 24 shards of 60, teacher vectolith, source handwritten, all in train (no holdout); `manifest.json` inside.
-- `ash-prime/eval/` — the 30 eval items, 18 extra items, and the eval harness.
-- `ash-prime/pipeline/` — `rebuild_corpus.py` (verify + reshuffle + manifest), `sft_dataset.py` (export), `build_seeds.py` + `seeds.jsonl` (seed bank), `taxonomy.json` (24 domains).
+    ash-prime/corpus/    24 shards (corpus-000.jsonl … corpus-023.jsonl), 1404 records, 24 domains, manifest.json
+    ash-prime/eval/      items_30.json, items_extra.json, run_eval.py
+    ash-prime/pipeline/  rebuild_corpus.py, sft_dataset.py, build_seeds.py, seeds.jsonl, taxonomy.json
 
-## Hugging Face
+## Record
 
-`vectolith/distillation-lab` mirrors `ash-prime/`; `.github/workflows/hf-sync.yml` uploads on push to main and mirrors deletions.
+    seed_id, domain, prompt, system, response, teacher, source, response_sha256
 
-## Licence
+Teacher `vectolith`, source `handwritten`. All 1404 records are in train.
 
-Apache License 2.0, Copyright 2026 Vectolith.
+## Commands
+
+    python3 ash-prime/pipeline/rebuild_corpus.py --dry-run
+    python3 ash-prime/pipeline/rebuild_corpus.py
+
+## Links
+
+- Dataset: https://huggingface.co/datasets/vectolith/distillation-lab (mirrors ash-prime/, synced on push)
+- Model: https://huggingface.co/vectolith/ash-prime
+
+Licence: Apache-2.0, Copyright 2026 Vectolith.
