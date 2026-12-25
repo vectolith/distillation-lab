@@ -20,19 +20,19 @@ bucket.
 
     python3 pipeline/sft_dataset.py
 
-Writes data/vertex/train.jsonl and data/vertex/val.jsonl plus manifest.json. The
+Writes data/vertex/train.jsonl plus manifest.json (and data/vertex/val.jsonl only
+when a holdout file exists; 4.0.0 has no holdout, so train is the whole corpus). The
 exporter refuses a record that is not exactly one user turn followed by one model
 turn, and refuses a thinking response, because supervised tuning rejects
-reasoning parts. It also fails if the split has a domain on one side only.
+reasoning parts. It also fails if a split has a domain on one side only.
 
-Check the manifest before submitting: 1255 train, 139 val, 24 domains on each
-side.
+Check the manifest before submitting: 1404 train, 24 domains, val_examples 0.
 
 ## 2. Submit and poll
 
     ./tools/run_vertex_sft.sh
 
-That runs the export, uploads both files to $BUCKET/data/, submits the job to
+That runs the export, uploads the files to $BUCKET/data/, submits the job to
 the base checkpoint named by MODEL_ID in us with adapter size 4, and polls until the job leaves the
 running state. It prints the tuned endpoint resource name when it finishes, and
 writes the job name to data/vertex/job.json.
