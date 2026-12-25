@@ -13,8 +13,8 @@ What it does:
   5. writes ash-prime/corpus/manifest.json
 
 Usage:
-    python3 pipeline/rebuild_corpus.py --dry-run
-    python3 pipeline/rebuild_corpus.py
+    python3 ash-prime/pipeline/rebuild_corpus.py --dry-run
+    python3 ash-prime/pipeline/rebuild_corpus.py
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 CORPUS_DIR = REPO / "ash-prime" / "corpus"
 MANIFEST = CORPUS_DIR / "manifest.json"
 KEEP_TEACHER = "vectolith"

@@ -1,8 +1,8 @@
 """Submit and track an ASH PRIME supervised fine-tuning job on Vertex AI.
 
-    python3 pipeline/vertex_sft.py --project "$GOOGLE_CLOUD_PROJECT" --bucket gs://...
-    python3 pipeline/vertex_sft.py --project ... --bucket ... --dry-run
-    python3 pipeline/vertex_sft.py --project ... --status
+    python3 ash-prime/pipeline/vertex_sft.py --project "$GOOGLE_CLOUD_PROJECT" --bucket gs://...
+    python3 ash-prime/pipeline/vertex_sft.py --project ... --bucket ... --dry-run
+    python3 ash-prime/pipeline/vertex_sft.py --project ... --status
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 VERTEX = REPO / "data" / "vertex"
 JOB_FILE = VERTEX / "job.json"
 PRIVATE_ENV = Path.home() / "work" / ".private" / "model.env"
@@ -142,7 +142,7 @@ def main() -> int:
 
     manifest_path = VERTEX / "manifest.json"
     if not manifest_path.exists():
-        raise SystemExit("run pipeline/sft_dataset.py first")
+        raise SystemExit("run ash-prime/pipeline/sft_dataset.py first")
     manifest = json.loads(manifest_path.read_text())
     files = {"train": VERTEX / "train.jsonl", "val": VERTEX / "val.jsonl"}
     for path in files.values():

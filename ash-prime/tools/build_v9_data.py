@@ -6,7 +6,7 @@ data/holdout/holdout.jsonl (val side). Output is one JSONL record per example:
     {"messages": [{"role": "system", ...}, {"role": "user", ...}, {"role": "assistant", ...}]}
 
 Usage:
-    python3 tools/build_v9_data.py --out /path/to/out_dir
+    python3 ash-prime/tools/build_v9_data.py --out /path/to/out_dir
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import glob
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def to_messages(rec: dict) -> dict:

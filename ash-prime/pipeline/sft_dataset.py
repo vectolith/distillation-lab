@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]
 TRAIN_DIR = REPO / "ash-prime" / "corpus"
 HOLDOUT = REPO / "ash-prime" / "holdout" / "holdout.jsonl"
 OUT_DIR = REPO / "ash-prime" / "vertex"

@@ -60,10 +60,10 @@ if _ilu.find_spec("torchao") is not None:
     print("[bootstrap] removing incompatible torchao", flush=True)
     subprocess.run([sys.executable, "-m", "pip", "uninstall", "-y", "-q", "torchao"], check=False)
 
-WORK = Path("/kaggle/working")
+WORK = Path("/ash-prime/kaggle/working")
 ADAPTER = WORK / "adapters" / "ash-prime"
 LOGS = WORK / "logs"
-INPUT = Path("/kaggle/input")
+INPUT = Path("/ash-prime/kaggle/input")
 
 MAX_LEN = 1024
 EPOCHS = 3
@@ -84,11 +84,11 @@ def log(msg: str) -> None:
 def find_file(name: str) -> Path:
     """Locate an attached file without depending on the mount folder name."""
     if not INPUT.is_dir():
-        raise SystemExit("/kaggle/input missing")
+        raise SystemExit("/ash-prime/kaggle/input missing")
     hits = sorted(p for p in INPUT.rglob(name) if p.is_file())
     if not hits:
         listing = [str(p) for p in INPUT.rglob("*")][:40]
-        raise SystemExit(f"{name} not found under /kaggle/input; saw: {listing}")
+        raise SystemExit(f"{name} not found under /ash-prime/kaggle/input; saw: {listing}")
     return hits[0]
 
 

@@ -18,7 +18,7 @@ bucket.
 
 ## 1. Export the data
 
-    python3 pipeline/sft_dataset.py
+    python3 ash-prime/pipeline/sft_dataset.py
 
 Writes ash-prime/vertex/train.jsonl plus manifest.json (and ash-prime/vertex/val.jsonl only
 when a holdout file exists; 4.0.0 has no holdout, so train is the whole corpus). The
@@ -30,15 +30,15 @@ Check the manifest before submitting: 1404 train, 24 domains, val_examples 0.
 
 ## 2. Submit and poll
 
-    ./tools/run_vertex_sft.sh
+    ./ash-prime/tools/run_vertex_sft.sh
 
 That runs the export, uploads the files to $BUCKET/data/, submits the job to
 the base checkpoint named by MODEL_ID in us with adapter size 4, and polls until the job leaves the
 running state. It prints the tuned endpoint resource name when it finishes, and
 writes the job name to ash-prime/vertex/job.json.
 
-    ./tools/run_vertex_sft.sh dry-run     # export + config only, submits nothing
-    ./tools/run_vertex_sft.sh status      # poll an existing job, no resubmit
+    ./ash-prime/tools/run_vertex_sft.sh dry-run     # export + config only, submits nothing
+    ./ash-prime/tools/run_vertex_sft.sh status      # poll an existing job, no resubmit
 
 ## 3. Use the tuned model
 
@@ -62,7 +62,7 @@ tag.
 
 ## Resume after a failure
 
-- Export: rerun pipeline/sft_dataset.py, it overwrites cleanly.
-- Upload: rerun tools/run_vertex_sft.sh, gcloud storage rsync skips identical files.
-- Job: ./tools/run_vertex_sft.sh status polls the job named in ash-prime/vertex/job.json.
+- Export: rerun ash-prime/pipeline/sft_dataset.py, it overwrites cleanly.
+- Upload: rerun ash-prime/tools/run_vertex_sft.sh, gcloud storage rsync skips identical files.
+- Job: ./ash-prime/tools/run_vertex_sft.sh status polls the job named in ash-prime/vertex/job.json.
   A failed job is reported with its error message; nothing is resubmitted silently.
