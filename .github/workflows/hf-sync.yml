@@ -27,7 +27,9 @@ jobs:
           from huggingface_hub import HfApi
           token = os.environ["HF_TOKEN"]
           api = HfApi(token=token)
-          for sub in ("data", "datasets", "eval"):
+          keep = ("ash-prime",)
+          stale = ("data", "datasets", "eval")
+          for sub in keep:
               if os.path.isdir(sub):
                   api.upload_folder(
                       repo_id="vectolith/distillation-lab",
@@ -37,7 +39,8 @@ jobs:
                       token=token,
                       delete_patterns=["*"],
                   )
-              else:
+          for sub in stale:
+              if not os.path.isdir(sub):
                   api.delete_files(
                       repo_id="vectolith/distillation-lab",
                       repo_type="dataset",
