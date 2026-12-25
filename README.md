@@ -4,17 +4,13 @@ Data and tuning files for the ASH PRIME models (vectolith). Each model has its o
 
 ## ash-prime/
 
-Everything for Ash Prime lives in `ash-prime/`:
-
 - `ash-prime/corpus/` — 1404 records, 24 domains, 24 shards of 60, teacher vectolith, source handwritten, all in train (no holdout); `manifest.json` inside.
-- `ash-prime/eval/` — eval items and harness.
-- `ash-prime/pipeline/` — rebuild, export, taxonomy, seeds.
-- `ash-prime/docs/` — runbook.
-- `ash-prime/tools/`, `ash-prime/kaggle/` — older training helpers.
+- `ash-prime/eval/` — the 30 eval items, 18 extra items, and the eval harness.
+- `ash-prime/pipeline/` — `rebuild_corpus.py` (verify + reshuffle + manifest), `sft_dataset.py` (export), `build_seeds.py` + `seeds.jsonl` (seed bank), `taxonomy.json` (24 domains).
 
 ## Hugging Face
 
-`vectolith/distillation-lab` mirrors `ash-prime/`; `.github/workflows/hf-sync.yml` uploads on push to main.
+`vectolith/distillation-lab` mirrors `ash-prime/`; `.github/workflows/hf-sync.yml` uploads on push to main and mirrors deletions.
 
 ## Licence
 
