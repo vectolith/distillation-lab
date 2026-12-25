@@ -22,6 +22,19 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing" >&2; exit 1; fi
-              hf upload vectolith/distillation-lab data data --repo-type dataset --token "$HF_TOKEN"
-              hf upload vectolith/distillation-lab datasets datasets --repo-type dataset --token "$HF_TOKEN"
-          hf upload vectolith/distillation-lab eval eval --repo-type dataset --token "$HF_TOKEN"
+          python3 - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          token = os.environ["HF_TOKEN"]
+          api = HfApi(token=token)
+          for sub in ("data", "datasets", "eval"):
+              if os.path.isdir(sub):
+                  api.upload_folder(
+                      repo_id="vectolith/distillation-lab",
+                      repo_type="dataset",
+                      folder_path=sub,
+                      path_in_repo=sub,
+                      token=token,
+                      delete_patterns=["*"],
+                  )
+          PY
