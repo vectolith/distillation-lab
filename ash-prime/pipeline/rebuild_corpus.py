@@ -2,7 +2,7 @@
 """Rebuild the corpus in place.
 
 One teacher: every record kept has teacher == "vectolith". Source is kept per
-record (handwritten, ash-sft). Records are either single-turn (prompt, response)
+record (handwritten, ash-sft, self-distilled). Records are either single-turn (prompt, response)
 or multi-turn (messages: list of user/assistant turns).
 
 What it does:
@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parents[2]
 CORPUS_DIR = REPO / "ash-prime" / "corpus"
 MANIFEST = CORPUS_DIR / "manifest.json"
 KEEP_TEACHER = "vectolith"
-KEEP_SOURCES = {"handwritten", "ash-sft"}
+KEEP_SOURCES = {"handwritten", "ash-sft", "self-distilled"}
 DEFAULT_SOURCE = "handwritten"
 SHARD_SIZE = 60
 SEED = 11
