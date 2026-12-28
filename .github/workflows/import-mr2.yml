@@ -1,0 +1,30 @@
+name: Import mr2 corpus parts
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Fetch parts
+        run: |
+          set -euo pipefail
+          base="https://github.com/vectolith/ash-prime/releases/download/tmp-regate-20261228"
+          for f in corpus-mr-02-part01.jsonl corpus-mr-02-part02.jsonl; do
+            curl -fsSL "$base/$f" -o "ash-prime/corpus/$f"
+          done
+          wc -l ash-prime/corpus/corpus-mr-02-part*.jsonl
+      - name: Commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ash-prime/corpus
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "corpus: import round-1 regate batch mr2 (186 records)"; git push; fi
