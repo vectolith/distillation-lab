@@ -4,15 +4,15 @@ Datasets and tuning files for the ASH PRIME models.
 
 ## Layout
 
-    ash-prime/corpus/    24 shards (corpus-000.jsonl … corpus-023.jsonl), 1404 records, 24 domains, manifest.json
-    ash-prime/eval/      items_30.json, items_extra.json, run_eval.py
-    ash-prime/pipeline/  rebuild_corpus.py, sft_dataset.py, build_seeds.py, seeds.jsonl, taxonomy.json
+    ash-prime/corpus/     corpus shards (corpus-000.jsonl …), manifest.json
+    ash-prime/eval/       items_30.json, items_extra.json, long_context_items.json, run_eval.py, README.md
+    ash-prime/pipeline/   rebuild_corpus.py, sft_dataset.py, build_seeds.py, import_ash_sft.py, seeds.jsonl, seeds.manifest.json, taxonomy.json
 
 ## Record
 
     seed_id, domain, prompt, system, response, teacher, source, response_sha256
 
-Teacher `vectolith`, source `handwritten`. All 1404 records are in train.
+Teacher `vectolith`. Source `handwritten`, `ash-sft` (imported released SFT records) or `self-distilled` (self-improvement loop winners). Every record is in train; counts are in ash-prime/corpus/manifest.json.
 
 ## Commands
 
