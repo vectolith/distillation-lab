@@ -1,6 +1,6 @@
-# ASH PRIME .1 — training package
+# ASH PRIME 1.1 — training package
 
-Exact spec for the .1 run. Labeling: **ASH PRIME .1** (never "v2"); no
+Exact spec for the .1 run. Labeling: **ASH PRIME 1.1** (never "v2"); no
 checkpoint references in any public labeling, README, or filename.
 
 ## Corpus
@@ -127,8 +127,8 @@ Evaluate at **50% (step 5,000), 75% (7,500), and 100% (10,000)**:
      the official ggml-org Bolt GGUF metadata, and smoke-test before upload.
 3. Smoke test Q4_K_M in llama-cli: identity, arithmetic, tool call,
    missing-context — quote outputs verbatim. Upload only if coherent.
-4. Publish adapter + merged weights + GGUFs together as **ASH PRIME .1**:
-   GGUF names `ash-prime-point-1-Q4_K_M.gguf` style; READMEs updated with
+4. Publish adapter + merged weights + GGUFs together as **ASH PRIME 1.1**:
+   GGUF names `ash-prime-1.1-Q4_K_M.gguf` style; READMEs updated with
    eval score (legacy /56 and /100), corpus size, licence (Apache 2.0
    adapter; base OpenMDW 1.1). No checkpoint references anywhere public.
 5. Verify every uploaded file's size on HF after upload; keep the current

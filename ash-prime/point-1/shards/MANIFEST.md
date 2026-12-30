@@ -1,4 +1,4 @@
-# ASH PRIME .1 dataset shards
+# ASH PRIME 1.1 dataset shards
 
 Each shard < 8 MiB for GitHub/HF upload. Reassemble by concatenating shards of each dataset in order.
 

@@ -1,4 +1,4 @@
-# ASH PRIME .1 — new-data dataset report
+# ASH PRIME 1.1 — new-data dataset report
 
 File: `dataset-point-1-new.jsonl` — **34,000 rows**.
 History: 6,000 → 18,000 (mastery) → **34,000 new** on 2026-12-30

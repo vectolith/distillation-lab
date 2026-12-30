@@ -1,8 +1,8 @@
-# ASH PRIME .1 — training plan
+# ASH PRIME 1.1 — training plan
 
 Baseline to beat: **current ASH PRIME, 44/56** on the 56-item eval (30 rubric + 18 extra + 8 probes).
 GGUFs: `vectolith/ash-prime-GGUF` Q4_K_M 5.33 GB / Q5_K_M 5.75 GB / Q8_0 8.00 GB.
-ASH PRIME .1 ships only if it beats 44/56 on the same eval. Current ASH PRIME stays live until then.
+ASH PRIME 1.1 ships only if it beats 44/56 on the same eval. Current ASH PRIME stays live until then.
 
 ## What current ASH PRIME got wrong (eval fails, verbatim evidence)
 
@@ -31,12 +31,12 @@ Scale each category to ~150–300 rows with varied phrasing/numbers before train
 
 ## Eval gate
 
-1. Same 56 items, greedy, base vs ASH PRIME .1 checkpoints vs current ASH PRIME.
-2. Ship only if ASH PRIME .1 > 44/56 AND no fabrication/tool-hallucination fails.
+1. Same 56 items, greedy, base vs ASH PRIME 1.1 checkpoints vs current ASH PRIME.
+2. Ship only if ASH PRIME 1.1 > 44/56 AND no fabrication/tool-hallucination fails.
 3. Merge winner, GGUF Q4_K_M/Q5_K_M/Q8_0, llama-cli smoke quoted, upload, verify sizes on HF.
 4. Update both READMEs; keep current ASH PRIME artifacts as previous release.
 
 ## Open decisions for Ganiyu
 
 - Replay data source (open instruction set vs teacher-generated) — terms differ.
-- Whether ASH PRIME .1 trains from Bolt base fresh (recommended) or continues from current checkpoint adapter (faster, inherits the current release's engraving).
+- Whether ASH PRIME 1.1 trains from Bolt base fresh (recommended) or continues from current checkpoint adapter (faster, inherits the current release's engraving).

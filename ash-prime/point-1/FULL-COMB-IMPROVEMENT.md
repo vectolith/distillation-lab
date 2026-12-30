@@ -1,7 +1,7 @@
 # ASH PRIME — full comb: how it improves, dataset 10k+
 
 Current: ASH PRIME on Nemotron 3.5 Bolt E4B, eval **44/56**, adapter + merged + GGUF live.
-Next: **ASH PRIME .1**. No "v2", no checkpoint references in public labeling.
+Next: **ASH PRIME 1.1**. No "v2", no checkpoint references in public labeling.
 
 ## Evidence base
 
@@ -76,7 +76,7 @@ Rules for every new row:
 
 ## Serving / product
 
-- GGUF naming for .1: `ash-prime-point-1-Q4_K_M.gguf` style — no checkpoint
+- GGUF naming for .1: `ash-prime-1.1-Q4_K_M.gguf` style — no checkpoint
   references, per labeling rule.
 - Ollama/llama.cpp instructions in both READMEs (done for current release).
 - Adapter + merged + GGUF published together, smoke answer quoted, sizes verified.
@@ -96,11 +96,11 @@ Rules for every new row:
 1. Expand eval to 100 items. 2. Build the 6,000 new rows slice by slice,
    arithmetic verified. 3. Dedupe + length-balance + licence check.
 4. Train .1 (2 epochs, lr 1e-4, val 5%). 5. Eval gate >44/56, zero
-   fabrication/tool fails. 6. Merge, GGUF, smoke, publish as ASH PRIME .1.
+   fabrication/tool fails. 6. Merge, GGUF, smoke, publish as ASH PRIME 1.1.
 
 ## Addendum (2026-12-30, Ganiyu): more intelligent, own upbeat voice
 
-Direction: ASH PRIME .1 must be smarter AND have its own upbeat personality — not stiff.
+Direction: ASH PRIME 1.1 must be smarter AND have its own upbeat personality — not stiff.
 
 ### Intelligence additions (within the 12k, rebalance slices)
 - Reasoning with visible structure where it helps: decompose, compute, check.
@@ -132,7 +132,7 @@ Current corpus median 91 chars + "no preamble, no filler" system prompt = stiff.
   request) graded for upbeat-but-appropriate; stiffness = fail.
 
 ### Adaptability: be what the user needs (2026-12-30, Ganiyu)
-ASH PRIME .1 should become whatever role the user asks for, excellently:
+ASH PRIME 1.1 should become whatever role the user asks for, excellently:
 - Role rows: tutor, coder pair, writing partner, business coach, interviewer,
   debate opponent, storyteller, translator, planner, critic, cheerleader —
   each with register, depth, and format matched to the role.
