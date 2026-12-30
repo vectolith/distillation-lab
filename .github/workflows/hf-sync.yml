@@ -3,7 +3,14 @@ name: Sync to Hugging Face
 on:
   push:
     branches: [main]
+    paths:
+      - "ash-prime/**"
+      - ".github/workflows/hf-sync.yml"
   workflow_dispatch:
+
+concurrency:
+  group: hf-sync
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -17,34 +24,48 @@ jobs:
           python-version: "3.12"
       - name: Install huggingface_hub
         run: pip install -U "huggingface_hub[cli]"
-      - name: Upload dataset
+      - name: Sync ash-prime to Hugging Face and verify
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          if [ -z "$HF_TOKEN" ]; then echo "HF_TOKEN secret is missing" >&2; exit 1; fi
+          if [ -z "$HF_TOKEN" ]; then
+            echo "HF_TOKEN secret is missing" >&2
+            exit 1
+          fi
           python3 - <<'PY'
           import os
+          import sys
+          from pathlib import Path
           from huggingface_hub import HfApi
-          token = os.environ["HF_TOKEN"]
-          api = HfApi(token=token)
-          keep = ("ash-prime",)
-          stale = ("data", "datasets", "eval")
-          for sub in keep:
-              if os.path.isdir(sub):
-                  api.upload_folder(
-                      repo_id="vectolith/distillation-lab",
-                      repo_type="dataset",
-                      folder_path=sub,
-                      path_in_repo=sub,
-                      token=token,
-                      delete_patterns=["*"],
-                  )
-          for sub in stale:
-              if not os.path.isdir(sub):
-                  api.delete_files(
-                      repo_id="vectolith/distillation-lab",
-                      repo_type="dataset",
-                      delete_patterns=[sub + "/**", sub + "/*"],
-                      token=token,
-                  )
+
+          repo_id = "vectolith/distillation-lab"
+          local_root = Path("ash-prime")
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.upload_folder(
+              repo_id=repo_id,
+              repo_type="dataset",
+              folder_path=str(local_root),
+              path_in_repo="ash-prime",
+              delete_patterns=["*"],
+          )
+
+          local = {}
+          for path in sorted(local_root.rglob("*")):
+              if path.is_file():
+                  local[path.as_posix()] = path.stat().st_size
+
+          remote = {}
+          for item in api.list_repo_tree(repo_id=repo_id, repo_type="dataset", path_in_repo="ash-prime", recursive=True, expand=True):
+              size = getattr(item, "size", None)
+              if size is not None:
+                  remote[item.path] = size
+
+          if local != remote:
+              print("SYNC MISMATCH", file=sys.stderr)
+              for path in sorted(set(local) | set(remote)):
+                  if local.get(path) != remote.get(path):
+                      print(f"{path}: local={local.get(path)} remote={remote.get(path)}", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"SYNC OK {len(local)} files")
           PY
