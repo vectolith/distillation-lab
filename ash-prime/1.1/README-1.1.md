@@ -1,7 +1,10 @@
 # ASH PRIME 1.1
 
-ASH PRIME 1.1 is the next release of ASH PRIME, Ganiyu's assistant model on
-`nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16` (Bolt). Labeling rule: always
+ASH PRIME 1.1 is the next release of ASH PRIME, Ganiyu's assistant model,
+fresh-trained on **`Qwen/Qwen3.5-9B`** (switched from Bolt E4B
+2026-12-30: dense 9B vs ~4B effective = higher intelligence ceiling,
+Apache-2.0, 262K context, mature GGUF path; Bolt's GGUF conversion
+produced broken files and its fix was dropped). Labeling rule: always
 **ASH PRIME 1.1** — never "v2", never "point one", and no checkpoint
 references in public labeling, READMEs, or filenames. Current ASH PRIME
 stays live until 1.1 passes every gate below.
@@ -194,44 +197,43 @@ datasets `vectolith/distillation-lab`, one copy each, sync on.
 
 ## Training package
 
-Train fresh from Bolt base — not from the current adapter, so 1.1 does
-not inherit the terseness engraving. (Open decisions noted earlier —
-replay source terms, fresh vs continue — are settled by this package:
-licence-clean/hand-written replay only, fresh from base.)
+Train fresh on the main base **Qwen/Qwen3.5-9B** — not from the current
+Bolt adapter, so 1.1 inherits neither the terseness engraving nor Bolt's
+~4B-effective ceiling. Ganiyu's decisions (2026-12-30): fresh run, better
+base, **Kaggle** for training (Colab limit exceeded), GGUF fix dropped.
+Notebook: `ash-prime-1.1-kaggle.ipynb`.
 
 | Setting | Value | Why |
 |---|---|---|
-| Base | `nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16` | Fresh, no inherited engraving |
-| LoRA | rank 32, alpha 64 (scale 2), dropout 0.05 | Corpus 6k → 40k adds multi-turn/tools/adaptability/voice rank 16 never held; ~280 MB adapter. Rank 16 fallback only if val loss clearly worsens vs a pilot |
-| Targets | Language-model projections only (`q/k/v/o/gate/up/down_proj`); vision/audio frozen | As current release |
-| Quantization | QLoRA 4-bit nf4, double quantization, fp16 compute, gradient checkpointing (`use_reentrant=False`, `enable_input_require_grads`) | Fits one T4 (15.6 GB), proven |
+| Base | `Qwen/Qwen3.5-9B` (Apache-2.0, dense 9B, multimodal, 262K ctx, 19.3 GB) | Higher ceiling than Bolt E4B; clean licence; mature GGUF |
+| LoRA | rank 32, alpha 64 (scale 2), dropout 0.05 | Corpus 6k → 40k adds multi-turn/tools/adaptability/voice rank 16 never held. Rank 16 fallback only if val loss clearly worsens vs a pilot |
+| Targets | Language-model projections only: full-attention `q/k/v/o_proj`, linear-attention `in_proj_qkv/in_proj_z/out_proj`, MLP `gate/up/down_proj` under `model.language_model.layers.*`; vision (`model.visual.*`) and MTP frozen | Verified from Qwen3.5-9B config/index: `Qwen3_5ForConditionalGeneration`, 32 hybrid layers (24 linear + 8 full attention) |
+| Quantization | QLoRA 4-bit nf4, double quantization, fp16 compute, gradient checkpointing (`use_reentrant=False`) | Fits Kaggle T4/P100 |
 | Epochs / LR | **2 epochs, lr 1e-4**, cosine to 10% of peak, warmup 3% (300 steps), weight decay 0 | Was 3 epochs / 2e-4; epoch 3 engraved and scored worse |
 | Batch / seq | 1 × grad-accum 8 = 8 examples/step; seq 2048 | Report any row truncated at 2048 (expected near zero) |
 | Steps | **10,000 optimizer steps** | 40,000 × 2 ÷ 8 |
 | Validation | 2,000 held-out rows, loss logged every 250 steps | Current release used none |
-| Format | Bolt chat template, loss on assistant tokens; identity rows need no system prompt; fixed shuffle seed recorded | Exact resume |
+| Format | Qwen chat template (`chat_template.jinja`), loss on final assistant turn; identity rows need no system prompt; fixed shuffle seed 20261230 | Exact resume |
 
 ### Checkpointing, resume, session plan
 
-- Push adapter to HF **every 250 steps** (40 pushes) under an internal
-  training path: adapter weights + config + `state.json` (step, seed,
-  data-order offset, LR position). No optimizer state; resume
-  reconstructs the schedule from step count. Public labeling never
+- Push adapter to HF **every 250 steps** (40 pushes) under
+  `vectolith/ash-prime` `ash-prime-1.1/checkpoints/ckpt-NNNNN`:
+  adapter weights + config + `state.json` (step, base, seed, total).
+  No optimizer state; resume reconstructs schedule/data order from step
+  count. Final adapter to `ash-prime-1.1/adapter`. Public labeling never
   references checkpoints.
-- Resume: load newest pushed adapter, `--start-step` = its step, total
-  stays 10,000 so cosine LR and data order continue exactly (patched
-  resume script; the original `--resume` restarted counting/LR — never
-  use it). A disconnect loses ≤250 steps (~8 minutes).
+- Resume: notebook auto-detects the newest HF checkpoint, loads it
+  trainable, total stays 10,000 so cosine LR and data order continue
+  exactly. A session end loses ≤250 steps.
 - After selection keep at most 3 checkpoints; prune the rest (the prior
   run left 89 folders — do not repeat).
-- Time: prior run 2,250 steps ≈ 1h15m (~30 steps/min) → 10,000 steps
-  ≈ 5h33m pure training; 1.1 rows are longer, so plan **5.5–7 hours**
-  across 2–3 Colab T4 sessions. Standing orders: keep runtime alive,
-  dismiss idle dialogs, reconnect and resume from newest HF checkpoint.
-  Pause only for no free GPU after retries, a Google verification code,
-  HF token failure, or a recipe-changing fix. HF token from Colab Secrets
-  (`HF_TOKEN`), never pasted in chat. Memory-only fixes pre-authorized;
-  recipe changes (LR, epochs, rank, data) are not.
+- **Kaggle:** GPU T4/P100, Internet on, `HF_TOKEN` in Kaggle Secrets
+  (Add-ons → Secrets), never pasted in chat. Sessions cap ~12h with a
+  weekly GPU quota; 10,000 steps at 9B QLoRA will likely span 2+ sessions
+  — start a new session and Run All, resume is automatic. Memory-only
+  fixes pre-authorized (seq 2048 → 1536 if OOM); recipe changes
+  (LR, epochs, rank, data) are Ganiyu's call.
 
 ## Evaluation
 
@@ -277,7 +279,7 @@ Usage:
 ```bash
 python3 eval-harness.py --backend replay --responses responses.jsonl --include-hard
 python3 eval-harness.py --backend llama-cli --model ash-prime-1.1-Q4_K_M.gguf --include-hard
-python3 eval-harness.py --backend transformers --base nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16 --adapter <adapter-dir> --include-hard
+python3 eval-harness.py --backend transformers --base Qwen/Qwen3.5-9B --adapter <adapter-dir> --include-hard
 ```
 
 ### Eval gates during training
@@ -303,35 +305,33 @@ needs a live llama-cli run per release, after the conversion fix below.
 
 ## Merge, GGUF, publish
 
-1. Merge the selected adapter into Bolt base (streaming merge, scale 2;
-   assert every LoRA module maps; report module count and delta norm).
-2. Convert to GGUF via **bf16 intermediate** (as ggml-org does for this
-   base), then quantize Q4_K_M / Q5_K_M / Q8_0. Known trap from the
-   current release: conversion OOMed on the 5.6 GB per-layer embedding
-   tensor and a chunked-writer patch produced GGUFs generating repeated
-   `<unused32>` — including for the unmerged base. Never reuse that patch;
-   use swap/larger-RAM handling and diff metadata against the official
-   ggml-org Bolt GGUF.
+1. Merge the selected adapter into Qwen3.5-9B base (scale 2; assert every
+   LoRA module maps; report module count and delta norm).
+2. Convert to GGUF with current llama.cpp (Qwen path is mature — no Bolt
+   per-layer-embedding trap; that fix was dropped), then quantize
+   Q4_K_M / Q5_K_M / Q8_0.
 3. Smoke-test Q4_K_M in llama-cli (identity, arithmetic, tool call,
    missing-context), quote outputs verbatim. Upload only if coherent —
    uploaded is not working.
 4. Publish adapter + merged weights + GGUFs together as **ASH PRIME 1.1**:
    GGUF names `ash-prime-1.1-Q4_K_M.gguf` style; READMEs state eval scores
-   (legacy /56 and /120), corpus size, licence (Apache 2.0 adapter; base
-   OpenMDW 1.1); Ollama/llama.cpp instructions included. Honesty is the brand.
+   (legacy /56 and /120), corpus size, licence (Apache 2.0 throughout);
+   Ollama/llama.cpp instructions included. Honesty is the brand.
 5. Verify every uploaded file's size on HF; keep current ASH PRIME live
    until 1.1 passes all gates.
 
 ## Risks and order of work
 
-- Colab session limits over a 5.5–7h run → checkpoint-push every 250 steps.
+- Kaggle session/quota limits over a multi-session run → checkpoint-push
+  every 250 steps, auto-resume on Run All.
 - Template-generated repetition → validation loss + eval gates catch
   engraving; slice expansion beats blind scale if a category still fails.
 - Voice dilution → every slice written in Ash Prime register.
 - Replay licence → licence-clean open/hand-written data only;
   teacher-generated data carries terms.
-- GGUF conversion bug recurring → bf16 route + official-metadata diff +
-  quoted smoke test are mandatory.
+- New-architecture tooling lag (qwen3_5) → pin recent transformers/peft;
+  notebook asserts language-model module names before training.
+- GGUF conversion → quoted smoke test mandatory before publish.
 
 Order: dataset and eval are built and synced; training starts only on
 Ganiyu's go. Then train (2 epochs, lr 1e-4, 10,000 steps) → eval gates at
