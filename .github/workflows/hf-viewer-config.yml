@@ -1,0 +1,73 @@
+name: HF dataset viewer config
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install huggingface_hub
+        run: pip install -U huggingface_hub pyyaml
+      - name: Add dataset configs to HF README
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import sys
+          import yaml
+          from huggingface_hub import CommitOperationAdd, HfApi, hf_hub_download
+
+          repo_id = "vectolith/distillation-lab"
+          token = os.environ.get("HF_TOKEN", "")
+          if not token:
+              sys.exit("HF_TOKEN secret is missing")
+          api = HfApi(token=token)
+
+          local = hf_hub_download(
+              repo_id=repo_id, filename="README.md", repo_type="dataset", token=token
+          )
+          text = open(local, encoding="utf-8").read()
+          if not text.startswith("---\n"):
+              sys.exit("README.md has no YAML front matter")
+          end = text.find("\n---\n", 4)
+          if end == -1:
+              sys.exit("README.md front matter is not closed")
+          front = yaml.safe_load(text[4:end]) or {}
+          rest = text[end + 5:]
+
+          configs = [
+              {
+                  "config_name": "ash-prime-1.1",
+                  "data_files": [
+                      {"split": "train", "path": "ash-prime/1.1/dataset-1.1-train.jsonl"},
+                      {"split": "validation", "path": "ash-prime/1.1/dataset-1.1-val.jsonl"},
+                  ],
+                  "default": True,
+              }
+          ]
+          if front.get("configs") == configs:
+              print("configs already present")
+              sys.exit(0)
+          front["configs"] = configs
+          new_front = yaml.safe_dump(
+              front, sort_keys=False, allow_unicode=True, default_flow_style=False
+          )
+          new_text = "---\n" + new_front + "---\n" + rest
+          api.create_commit(
+              repo_id=repo_id,
+              repo_type="dataset",
+              operations=[
+                  CommitOperationAdd(
+                      path_in_repo="README.md",
+                      path_or_fileobj=new_text.encode("utf-8"),
+                  )
+              ],
+              commit_message="README: add dataset configs so the viewer indexes ash-prime/1.1",
+          )
+          print("committed README with dataset configs")
+          PY
