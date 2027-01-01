@@ -42,6 +42,8 @@ configs:
       - name: rejected
         dtype: string
 ---
+<p align="center"><img src="https://raw.githubusercontent.com/vectolith/ash-prime/main/assets/logo/mark-512.png" width="180" alt="ASH PRIME"></p>
+
 # distillation-lab
 
 Datasets and tuning files for the **ASH PRIME** models by Vectolith.
