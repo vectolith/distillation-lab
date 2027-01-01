@@ -41,28 +41,6 @@ configs:
         dtype: string
       - name: rejected
         dtype: string
-  - config_name: ash-prime-1.1
-    data_files:
-      - split: train
-        path: ash-prime/1.1/dataset-1.1-train.jsonl
-      - split: validation
-        path: ash-prime/1.1/dataset-1.1-val.jsonl
-  - config_name: ash-prime-1.1-new
-    data_files:
-      - split: train
-        path: ash-prime/1.1/dataset-1.1-new.jsonl
-  - config_name: ash-prime-1.2-targeted
-    data_files:
-      - split: train
-        path: ash-prime/1.2/dataset-1.2-targeted.jsonl
-  - config_name: ash-prime-1.2-dpo
-    data_files:
-      - split: train
-        path: ash-prime/1.2/dpo-pairs.jsonl
-  - config_name: ash-prime-corpus
-    data_files:
-      - split: train
-        path: ash-prime/corpus/*.jsonl
 ---
 # distillation-lab
 
@@ -90,11 +68,12 @@ dataset viewer as four splits: `train` (40,000), `validation` (2,000),
 `category` + `messages`; the `dpo` split carries `prompt` + `chosen` +
 `rejected` + `category`. The default config declares one unified feature
 set (`category`, `messages`, `prompt`, `chosen`, `rejected`), so fields
-that do not apply to a split are null there. Schema-clean per-release
-configs are also kept: `ash-prime-1.1`, `ash-prime-1.1-new`,
-`ash-prime-1.2-targeted`, `ash-prime-1.2-dpo`, and `ash-prime-corpus`.
-The eval JSON files are item banks with nested structure, not row
-tables, so they are not viewer configs.
+that do not apply to a split are null there. This is the only viewer
+config, so the viewer's row count is exactly 111,944 with no
+double-counting. The other files in the repo — the 1.1-new subset,
+the original corpus shards, and the eval JSON item banks (nested
+structure, not row tables) — are documented in this card and loadable
+directly by file path, but are not separate viewer configs.
 
 ## ASH PRIME 1.2 dataset
 
@@ -254,18 +233,6 @@ print(ds)
 print(ds["train"][0])
 print(ds["dpo"][0])
 
-# ASH PRIME 1.1 only (schema-clean): train + validation
-ds_11 = load_dataset("vectolith/distillation-lab", "ash-prime-1.1")
-
-# ASH PRIME 1.2 targeted SFT
-targeted = load_dataset("vectolith/distillation-lab", "ash-prime-1.2-targeted")
-
-# ASH PRIME 1.2 DPO preference pairs
-dpo = load_dataset("vectolith/distillation-lab", "ash-prime-1.2-dpo")
-
-# 1.1 newly built subset and original corpus shards
-new = load_dataset("vectolith/distillation-lab", "ash-prime-1.1-new")
-corpus = load_dataset("vectolith/distillation-lab", "ash-prime-corpus")
 ```
 
 ## Layout
