@@ -15,13 +15,38 @@ tags:
 size_categories:
   - 100K<n<1M
 configs:
+  - config_name: default
+    default: true
+    data_files:
+      - split: train
+        path: ash-prime/1.1/dataset-1.1-train.jsonl
+      - split: validation
+        path: ash-prime/1.1/dataset-1.1-val.jsonl
+      - split: targeted
+        path: ash-prime/1.2/dataset-1.2-targeted.jsonl
+      - split: dpo
+        path: ash-prime/1.2/dpo-pairs.jsonl
+    features:
+      - name: category
+        dtype: string
+      - name: messages
+        list:
+          - name: role
+            dtype: string
+          - name: content
+            dtype: string
+      - name: prompt
+        dtype: string
+      - name: chosen
+        dtype: string
+      - name: rejected
+        dtype: string
   - config_name: ash-prime-1.1
     data_files:
       - split: train
         path: ash-prime/1.1/dataset-1.1-train.jsonl
       - split: validation
         path: ash-prime/1.1/dataset-1.1-val.jsonl
-    default: true
   - config_name: ash-prime-1.1-new
     data_files:
       - split: train
@@ -39,7 +64,6 @@ configs:
       - split: train
         path: ash-prime/corpus/*.jsonl
 ---
-
 # distillation-lab
 
 Datasets and tuning files for the **ASH PRIME** models by Vectolith.
@@ -60,12 +84,17 @@ Not double-counted in the total: `ash-prime/1.1/dataset-1.1-new.jsonl`
 (34,000 newly built rows, a source subset of the 1.1 train/validation
 files) and the original corpus shards under `ash-prime/corpus/`.
 
-Every JSONL data file above, plus the 1.1-new subset and the original
-corpus shards, is exposed in the dataset viewer through the configs in
-this card: `ash-prime-1.1` (default, train + validation),
-`ash-prime-1.1-new`, `ash-prime-1.2-targeted`, `ash-prime-1.2-dpo`,
-and `ash-prime-corpus`. The eval JSON files are item banks with nested
-structure, not row tables, so they are not viewer configs.
+The **default config** is the full 111,944-row dataset, exposed in the
+dataset viewer as four splits: `train` (40,000), `validation` (2,000),
+`targeted` (54,000), and `dpo` (15,944). The SFT splits carry
+`category` + `messages`; the `dpo` split carries `prompt` + `chosen` +
+`rejected` + `category`. The default config declares one unified feature
+set (`category`, `messages`, `prompt`, `chosen`, `rejected`), so fields
+that do not apply to a split are null there. Schema-clean per-release
+configs are also kept: `ash-prime-1.1`, `ash-prime-1.1-new`,
+`ash-prime-1.2-targeted`, `ash-prime-1.2-dpo`, and `ash-prime-corpus`.
+The eval JSON files are item banks with nested structure, not row
+tables, so they are not viewer configs.
 
 ## ASH PRIME 1.2 dataset
 
@@ -218,9 +247,15 @@ Ship gate was 50+/56 with zero fabrication and zero hallucinated-tool fails — 
 ```python
 from datasets import load_dataset
 
-# ASH PRIME 1.1 (default config): train + validation
-ds = load_dataset("vectolith/distillation-lab", "ash-prime-1.1")
+# Default config: all 111,944 rows in four splits
+# (train 40,000 / validation 2,000 / targeted 54,000 / dpo 15,944)
+ds = load_dataset("vectolith/distillation-lab")
+print(ds)
 print(ds["train"][0])
+print(ds["dpo"][0])
+
+# ASH PRIME 1.1 only (schema-clean): train + validation
+ds_11 = load_dataset("vectolith/distillation-lab", "ash-prime-1.1")
 
 # ASH PRIME 1.2 targeted SFT
 targeted = load_dataset("vectolith/distillation-lab", "ash-prime-1.2-targeted")
