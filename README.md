@@ -85,9 +85,14 @@ optimization (DPO) on top of targeted supervised fine-tuning (SFT).
 Training continued from the shipped ASH PRIME 1.1 adapter: Stage 1 SFT
 on 60,000 rows (the 54,000 targeted rows plus 6,000 replay rows from
 the 1.1 train file, 7,500 steps), then Stage 2 DPO on the 15,944
-preference pairs (1,993 steps). ASH PRIME 1.2 ships only if it beats
-the shipped 1.1 eval score (54/56 legacy, 115/120 total, zero
-fabrication and zero hallucinated-tool fails).
+preference pairs (1,993 steps). ASH PRIME 1.2 was eval-gated against
+the shipped 1.1 score (54/56 legacy, 115/120 total, zero fabrication
+and zero hallucinated-tool fails). It completed but did **not** beat
+1.1 — SFT scored 53/56 legacy and 113/120 total, DPO scored 52/56
+and 110/120, both with zero fabrication and zero hallucinated-tool
+flags — so 1.2 was stopped and **not shipped**. ASH PRIME 1.1
+remains the shipped model. Old intermediate training artifacts
+have been pruned.
 
 - Model: https://huggingface.co/vectolith/ash-prime
 - GGUF: https://huggingface.co/vectolith/ash-prime-GGUF
@@ -258,7 +263,7 @@ GitHub is the source of truth. Every push to `ash-prime/**` mirrors to Hugging F
 - Template-generated slices have finite phrasing variety; knowledge/replay rows are shallow by design (licence-clean).
 - English only.
 - Eval is 120 items — directional, not a standard benchmark suite.
-- ASH PRIME 1.2 results are eval-gated against the shipped 1.1 score; this card will be updated with the outcome.
+- ASH PRIME 1.2 completed but did not beat shipped 1.1 (SFT 53/56, 113/120; DPO 52/56, 110/120) and was stopped, not shipped.
 
 ## Links
 
