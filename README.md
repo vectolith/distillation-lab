@@ -7,13 +7,11 @@ task_categories:
 tags:
   - ash-prime
   - sft
-  - dpo
-  - preference
   - instruction-tuning
   - assistant
   - conversational
 size_categories:
-  - 100K<n<1M
+  - 10K<n<100K
 configs:
   - config_name: default
     default: true
@@ -22,10 +20,6 @@ configs:
         path: ash-prime/1.1/dataset-1.1-train.jsonl
       - split: validation
         path: ash-prime/1.1/dataset-1.1-val.jsonl
-      - split: targeted
-        path: ash-prime/1.2/dataset-1.2-targeted.jsonl
-      - split: dpo
-        path: ash-prime/1.2/dpo-pairs.jsonl
     features:
       - name: category
         dtype: string
@@ -35,12 +29,6 @@ configs:
             dtype: string
           - name: content
             dtype: string
-      - name: prompt
-        dtype: string
-      - name: chosen
-        dtype: string
-      - name: rejected
-        dtype: string
 ---
 <p align="center"><img src="https://raw.githubusercontent.com/vectolith/ash-prime/main/assets/logo/mark-512.png" width="180" alt="ASH PRIME"></p>
 
@@ -50,110 +38,26 @@ Datasets and tuning files for the **ASH PRIME** models by Vectolith.
 
 ## Total
 
-**111,944 rows** across the ASH PRIME 1.1 and 1.2 training datasets:
+**42,000 rows** — the ASH PRIME 1.1 training dataset:
 
 | Dataset | Rows | File |
 |---|---:|---|
 | ASH PRIME 1.1 train | 40,000 | `ash-prime/1.1/dataset-1.1-train.jsonl` |
 | ASH PRIME 1.1 validation | 2,000 | `ash-prime/1.1/dataset-1.1-val.jsonl` |
-| ASH PRIME 1.2 targeted SFT | 54,000 | `ash-prime/1.2/dataset-1.2-targeted.jsonl` |
-| ASH PRIME 1.2 DPO pairs | 15,944 | `ash-prime/1.2/dpo-pairs.jsonl` |
-| **Total** | **111,944** | |
+| **Total** | **42,000** | |
 
 Not double-counted in the total: `ash-prime/1.1/dataset-1.1-new.jsonl`
 (34,000 newly built rows, a source subset of the 1.1 train/validation
 files) and the original corpus shards under `ash-prime/corpus/`.
 
-The **default config** is the full 111,944-row dataset, exposed in the
-dataset viewer as four splits: `train` (40,000), `validation` (2,000),
-`targeted` (54,000), and `dpo` (15,944). The SFT splits carry
-`category` + `messages`; the `dpo` split carries `prompt` + `chosen` +
-`rejected` + `category`. The default config declares one unified feature
-set (`category`, `messages`, `prompt`, `chosen`, `rejected`), so fields
-that do not apply to a split are null there. This is the only viewer
-config, so the viewer's row count is exactly 111,944 with no
+The **default config** is the full 42,000-row dataset, exposed in the
+dataset viewer as two splits: `train` (40,000) and `validation`
+(2,000). Both splits carry `category` + `messages`. This is the only
+viewer config, so the viewer's row count is exactly 42,000 with no
 double-counting. The other files in the repo — the 1.1-new subset,
 the original corpus shards, and the eval JSON item banks (nested
 structure, not row tables) — are documented in this card and loadable
 directly by file path, but are not separate viewer configs.
-
-## ASH PRIME 1.2 dataset
-
-The improvement dataset built after ASH PRIME 1.1 shipped, targeting
-what 1.1 still lacked — intelligence-weighted, with direct preference
-optimization (DPO) on top of targeted supervised fine-tuning (SFT).
-Training continued from the shipped ASH PRIME 1.1 adapter: Stage 1 SFT
-on 60,000 rows (the 54,000 targeted rows plus 6,000 replay rows from
-the 1.1 train file, 7,500 steps), then Stage 2 DPO on the 15,944
-preference pairs (1,993 steps). ASH PRIME 1.2 was eval-gated against
-the shipped 1.1 score (54/56 legacy, 115/120 total, zero fabrication
-and zero hallucinated-tool fails). It completed but did **not** beat
-1.1 — SFT scored 53/56 legacy and 113/120 total, DPO scored 52/56
-and 110/120, both with zero fabrication and zero hallucinated-tool
-flags — so 1.2 was stopped and **not shipped**. ASH PRIME 1.1
-remains the shipped model. Old intermediate training artifacts
-have been pruned.
-
-- Model: https://huggingface.co/vectolith/ash-prime
-- GGUF: https://huggingface.co/vectolith/ash-prime-GGUF
-- Base: **Qwen/Qwen3.5-9B** (Apache-2.0)
-
-### Targeted SFT — 54,000 rows
-
-`ash-prime/1.2/dataset-1.2-targeted.jsonl`, same chat record format as
-1.1 (`category` + `messages`, assistant turn last):
-
-| Slice | Rows |
-|---|---:|
-| reasoning | 8,200 |
-| coding | 7,700 |
-| arithmetic | 6,500 |
-| planning | 5,500 |
-| knowledge-grounding | 5,400 |
-| multi-turn | 4,900 |
-| debugging | 2,000 |
-| writing | 1,800 |
-| summarization | 1,800 |
-| tool | 1,500 |
-| tool-chains | 1,500 |
-| format | 1,500 |
-| voice | 1,000 |
-| adaptability | 1,000 |
-| tool-recovery | 900 |
-| self-check-correction | 900 |
-| ambiguity-clarification | 700 |
-| safety-calibration | 700 |
-| no-fabrication | 500 |
-
-### DPO pairs — 15,944 pairs
-
-`ash-prime/1.2/dpo-pairs.jsonl`. Each record is a preference pair:
-
-```json
-{"prompt": "...", "chosen": "...", "rejected": "...", "category": "reasoning"}
-```
-
-`chosen` is the response the model should prefer; `rejected` is a
-plausible but worse response (wrong answer, stiff voice, fabricated
-detail, broken format, wrong identity). Largest slices: reasoning
-2,700, coding 2,300, arithmetic 1,744, knowledge-grounding 1,600,
-planning 1,600, voice 1,300, format 1,000, plus multi-turn,
-summarization, writing, tool use and tool chains, no-fabrication,
-adaptability, identity, tool recovery, ambiguity clarification,
-safety calibration, and self-check correction.
-
-### Quality controls (1.2)
-
-- Schema asserted on every row; SFT transcripts end with the assistant
-  turn; every DPO pair has `chosen` ≠ `rejected`
-- DPO prompts deduplicated: 16,000 built → **15,944 unique prompts**
-- Arithmetic and code answers machine-computed, not hand-typed
-- **0 eval-verbatim prompts** — no contamination of the 120-item eval
-- Place-generalized: no single home place; any place the user asks
-  about or selects, ask when unknown
-- Audited and improved after build: answer depth widened, varied system
-  prompts on roughly a quarter of targeted rows, categories merged
-  into the 19 slices above
 
 ## ASH PRIME 1.1 dataset
 
@@ -233,19 +137,18 @@ Ship gate was 50+/56 with zero fabrication and zero hallucinated-tool fails — 
 ```python
 from datasets import load_dataset
 
-# Default config: all 111,944 rows in four splits
-# (train 40,000 / validation 2,000 / targeted 54,000 / dpo 15,944)
+# Default config: all 42,000 rows in two splits
+# (train 40,000 / validation 2,000)
 ds = load_dataset("vectolith/distillation-lab")
 print(ds)
 print(ds["train"][0])
-print(ds["dpo"][0])
+print(ds["validation"][0])
 
 ```
 
 ## Layout
 
     ash-prime/1.1/        ASH PRIME 1.1 dataset, eval, training notebook, README-1.1.md
-    ash-prime/1.2/        ASH PRIME 1.2 targeted SFT (54,000) + DPO pairs (15,944)
     ash-prime/corpus/     original corpus shards (corpus-000.jsonl … corpus-030.jsonl)
 
 ## Original corpus record
@@ -263,7 +166,6 @@ GitHub is the source of truth. Every push to `ash-prime/**` mirrors to Hugging F
 - Template-generated slices have finite phrasing variety; knowledge/replay rows are shallow by design (licence-clean).
 - English only.
 - Eval is 120 items — directional, not a standard benchmark suite.
-- ASH PRIME 1.2 completed but did not beat shipped 1.1 (SFT 53/56, 113/120; DPO 52/56, 110/120) and was stopped, not shipped.
 
 ## Links
 
